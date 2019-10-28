@@ -70,9 +70,6 @@ public class RecallPotion extends Item implements IPerhaps {
  @Override
  public ItemStack onItemUseFinish(ItemStack stack, World worldIn, LivingEntity entityLiving) {
      PlayerEntity player = entityLiving instanceof PlayerEntity ? (PlayerEntity)entityLiving : null;
-     if (player == null || !player.abilities.isCreativeMode) {
-        stack.shrink(1);
-     }
 
      if (player instanceof ServerPlayerEntity) {
         CriteriaTriggers.CONSUME_ITEM.trigger((ServerPlayerEntity)player, stack);
@@ -92,6 +89,8 @@ public class RecallPotion extends Item implements IPerhaps {
      }
 
      if (player == null || !player.abilities.isCreativeMode) {
+    	stack.shrink(1);
+    	 
         if (stack.isEmpty()) {
            return new ItemStack(Items.GLASS_BOTTLE);
         }
