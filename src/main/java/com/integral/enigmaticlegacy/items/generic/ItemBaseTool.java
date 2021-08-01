@@ -20,7 +20,6 @@ import net.minecraftforge.common.ToolType;
 import net.minecraft.item.Item.Properties;
 
 public abstract class ItemBaseTool extends ToolItem {
-
 	public Set<Material> effectiveMaterials;
 	public ItemStack defaultInstance;
 
@@ -46,8 +45,8 @@ public abstract class ItemBaseTool extends ToolItem {
 		if (this.getToolTypes(this.defaultInstance).contains(blockIn.getHarvestTool())) {
 			if (blockIn.getHarvestTool() == ToolType.PICKAXE)
 				return i >= blockIn.getHarvestLevel();
-			else
-				return true;
+				else
+					return true;
 		}
 
 		Material material = blockIn.getMaterial();
