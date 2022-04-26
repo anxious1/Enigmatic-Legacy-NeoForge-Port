@@ -10,8 +10,8 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.resources.ResourceLocation;
 
-public class NemesisCurseEnchantment extends Enchantment {
-	public NemesisCurseEnchantment(final EquipmentSlot... slots) {
+public class NemesisCurse extends Enchantment {
+	public NemesisCurse(final EquipmentSlot... slots) {
 		super(Enchantment.Rarity.RARE, EnchantmentCategory.WEAPON, slots);
 		this.setRegistryName(new ResourceLocation(EnigmaticLegacy.MODID, "nemesis_curse"));
 	}
