@@ -1,7 +1,10 @@
 package com.aizistral.enigmaticlegacy.mixin;
 
 import java.util.List;
+import java.util.Map;
 
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.Enchantments;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -55,8 +58,12 @@ public abstract class MixinEnchantmentContainer extends AbstractContainerMenu {
 					container.access.execute((world, blockPos) -> {
 						ItemStack enchantedItem = inputItem;
 						List<EnchantmentInstance> rolledEnchantments = container.getEnchantmentList(inputItem, clickedID, container.costs[clickedID]);
+						rolledEnchantments.removeIf(inst -> inst.enchantment == Enchantments.MENDING);
 						if (!rolledEnchantments.isEmpty()) {
 							ItemStack doubleRoll = EnchantmentHelper.enchantItem(player.getRandom(), enchantedItem.copy(), Math.min(container.costs[clickedID]+7, 40), true);
+							Map<Enchantment, Integer> map = EnchantmentHelper.getEnchantments(doubleRoll);
+							map.remove(Enchantments.MENDING);
+							EnchantmentHelper.setEnchantments(map, doubleRoll);
 
 							player.onEnchantmentPerformed(inputItem, levelsRequired);
 							boolean isBookStack = inputItem.getItem() == Items.BOOK;
