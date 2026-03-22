@@ -303,7 +303,7 @@ public class SuperpositionHandler {
 		});
 	}
 
-	public static boolean tryForceEquip(LivingEntity entity, ItemStack curio) {
+	public static boolean tryForceForceEquip(LivingEntity entity, ItemStack curio) {
 		if (!(curio.getItem() instanceof ICurioItem))
 			throw new IllegalArgumentException("I fear for now this only works with ICurioItem");
 
@@ -345,8 +345,6 @@ public class SuperpositionHandler {
 	 *
 	 * @param identifier Unique identifier of the type.
 	 * @param slots      How many slots of this curio will be available by default.
-	 * @param isEnabled  Whether or not this curio type should be initially
-	 *                   acessible by player.
 	 * @param isHidden   Whether or not this curio type should be hidden from
 	 *                   default Curio GUI.
 	 * @param icon       Optional resource location for custom icon.
@@ -1076,7 +1074,7 @@ public class SuperpositionHandler {
 	}
 
 	/**
-	 * @return Multiplier for amount of particles based on client settings.
+	 * @return Current multiplier for amount of particles based on client settings.
 	 */
 	@OnlyIn(Dist.CLIENT)
 	public static float getParticleMultiplier() {
@@ -1654,7 +1652,7 @@ public class SuperpositionHandler {
 		BlockPos pos = noValid ? BlockPos.ZERO : optional.get().getB();
 
 		EnigmaticLegacy.packetInstance.send(PacketDistributor.PLAYER.with((() -> player)),
-				new PacketUpdateCompass(pos.getX(), pos.getY(), pos.getZ(), noValid));
+				new PacketUpdateCompass(noValid ? null : pos));
 		EnigmaticEventHandler.LAST_SOUL_COMPASS_UPDATE.put(player, player.tickCount);
 		return optional;
 	}
@@ -1841,7 +1839,7 @@ public class SuperpositionHandler {
 								angle.multiply(1, 0, 1).normalize().multiply(0.5, 0.5, 0.5);
 
 								level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM,
-										new ItemStack(Items.FIRE_CHARGE)), player.getX() + angle.x,
+												new ItemStack(Items.FIRE_CHARGE)), player.getX() + angle.x,
 										player.getY() + player.getEyeHeight() - 0.1, player.getZ() + angle.z,
 										10, 0.3D, 0.3D, 0.3D, 0.03D);
 							}
@@ -1986,7 +1984,7 @@ public class SuperpositionHandler {
 
 	@OnlyIn(Dist.CLIENT)
 	public static void renderInsigniaNameplate(Entity entity, Component name, PoseStack stack, MultiBufferSource buffer,
-			int packedLight, EntityRenderDispatcher entityRenderDispatcher, Font font) {
+											   int packedLight, EntityRenderDispatcher entityRenderDispatcher, Font font) {
 		double d0 = entityRenderDispatcher.distanceToSqr(entity);
 
 		if (ForgeHooksClient.isNameplateInRenderDistance(entity, d0)) {

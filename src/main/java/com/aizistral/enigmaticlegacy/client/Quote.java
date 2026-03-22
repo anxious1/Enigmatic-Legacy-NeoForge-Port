@@ -39,8 +39,6 @@ public class Quote {
 
 	public static final Quote I_WANDERED = new Quote("i_wandered").addSubtitles(new Subtitles(11.5).add(4.75));
 	public static final Quote ANOTHER_DEMIGOD = new Quote("another_demigod").addSubtitles(new Subtitles(14.0).add(5.25));
-	public static final Quote ANOTHER_EON = new Quote("another_eon").addSubtitles(new Subtitles(12.0).add(7.5));
-	public static final Quote PERHAPS_YOU = new Quote("perhaps_you").addSubtitles(new Subtitles(13.0).add(7.5));
 	public static final Quote SULFUR_AIR = new Quote("sulfur_air").addSubtitles(new Subtitles(10.25).add(5.6));
 	public static final Quote TORTURED_ROCKS = new Quote("tortured_rocks").addSubtitles(new Subtitles(12.25).add(7.5));
 	public static final Quote BREATHES_RELIEVED = new Quote("breathes_relieved").addSubtitles(new Subtitles(11.5).add(7.8));
@@ -59,7 +57,7 @@ public class Quote {
 			NO_PERIL, ONLY_BECAUSE, DEATH_MAY, DEMISE_IS, WE_FALL, YOU_WILL_ENDURE, OBLIVION_REJECTS, SETBACK,
 			ETERNITY_TO_KEEP, IMMORTAL, VIOLENCE_CALLS);
 
-	public static final List<Quote> NARRATOR_INTROS = ImmutableList.of(ANOTHER_DEMIGOD, ANOTHER_EON, PERHAPS_YOU);
+	public static final List<Quote> NARRATOR_INTROS = ImmutableList.of(ANOTHER_DEMIGOD);
 	public static final List<Quote> RING_DESTRUCTION = ImmutableList.of(TOLL_PAID, ITS_DESTRUCTION);
 
 	private static Quote lastQuote = null;

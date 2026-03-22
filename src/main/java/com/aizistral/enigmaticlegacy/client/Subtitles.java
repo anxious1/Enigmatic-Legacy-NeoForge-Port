@@ -3,6 +3,7 @@ package com.aizistral.enigmaticlegacy.client;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Map.Entry;
+import java.util.Set;
 
 import net.minecraft.client.resources.language.I18n;
 import net.minecraftforge.api.distmarker.Dist;
@@ -36,6 +37,10 @@ public class Subtitles {
 
 	public double getDuration() {
 		return this.duration;
+	}
+
+	public Set<Double> getTimestamps() {
+		return this.map.keySet();
 	}
 
 	public void setQuote(Quote quote) {

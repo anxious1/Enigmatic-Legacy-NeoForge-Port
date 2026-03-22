@@ -57,10 +57,17 @@ public class SoulCrystal extends ItemBase implements IPermanentCrystal, Vanishab
 		int lostFragments = this.getLostCrystals(player);
 		this.setLostCrystals(player, lostFragments + 1);
 
-		return new ItemStack(this);
+		ItemStack crystal = new ItemStack(this);
+		crystal.getOrCreateTag().putUUID("SoulOwner", player.getUUID());
+
+		return crystal;
 	}
 
 	public boolean retrieveSoulFromCrystal(Player player, ItemStack stack) {
+		if (stack.getTag() == null || !stack.getTag().getUUID("SoulOwner").equals(player.getUUID())) {
+			return false; // Не свой осколок - нельзя подобрать
+		}
+
 		int lostFragments = this.getLostCrystals(player);
 
 		if (lostFragments > 0) {

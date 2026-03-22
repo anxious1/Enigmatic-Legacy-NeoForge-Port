@@ -10,34 +10,35 @@ import net.minecraftforge.network.NetworkEvent;
 
 
 public class PacketUpdateCompass {
-	private int x, y, z;
-	private boolean noValid;
+	private BlockPos pos;
 
-	public PacketUpdateCompass(int x, int y, int z, boolean noValid) {
-		this.x = x;
-		this.y = y;
-		this.z = z;
-		this.noValid = noValid;
+	public PacketUpdateCompass(BlockPos pos) {
+		this.pos = pos;
 	}
 
 	public static void encode(PacketUpdateCompass msg, FriendlyByteBuf buf) {
-		buf.writeInt(msg.x);
-		buf.writeInt(msg.y);
-		buf.writeInt(msg.z);
-		buf.writeBoolean(msg.noValid);
+		if (msg.pos == null) {
+			buf.writeBoolean(true);
+		} else {
+			buf.writeBoolean(false);
+			buf.writeBlockPos(msg.pos);
+		}
 	}
 
 	public static PacketUpdateCompass decode(FriendlyByteBuf buf) {
-		return new PacketUpdateCompass(buf.readInt(), buf.readInt(), buf.readInt(), buf.readBoolean());
+		if (buf.readBoolean()) {
+			return new PacketUpdateCompass(null);
+		} else {
+			return new PacketUpdateCompass(buf.readBlockPos());
+		}
 	}
 
 	public static void handle(PacketUpdateCompass msg, Supplier<NetworkEvent.Context> ctx) {
 		ctx.get().enqueueWork(() -> {
-			EnigmaticItems.SOUL_COMPASS.setNearestCrystal(msg.noValid ? null : new BlockPos(msg.x, msg.y, msg.z));
+			EnigmaticItems.SOUL_COMPASS.setNearestCrystal(msg.pos);
 		});
 
 		ctx.get().setPacketHandled(true);
 	}
 
 }
-

@@ -20,7 +20,6 @@ minecraft {
         client {
 			properties 'org.gradle.jvmargs': '-Xms4G -Xmx4G'
 			properties 'fml.earlyprogresswindow': 'false'
-			properties 'mixin.env.disableRefMap': 'true'
             workingDirectory project.file('run')
 
             property 'forge.logging.markers', 'SCAN,REGISTRIES,REGISTRYDUMP'
@@ -34,7 +33,6 @@ minecraft {
         }
 
         server {
-			properties 'mixin.env.disableRefMap': 'true'
             workingDirectory project.file('run')
 
             property 'forge.logging.markers', 'SCAN,REGISTRIES,REGISTRYDUMP'
@@ -56,14 +54,31 @@ sourceSets.main.resources {
 repositories {
 	println("Specifying repositories...")
 	
-	
-	//flatDir {  dirs 'deps' }
+	flatDir {
+		dir 'libs'
+	}
 	maven {  url "file:///${project.projectDir}/deps/" } // I'LL FUCKING STAB YOUR PARENTS
 	maven {  url = "https://maven.theillusivec4.top/" } // curios
 	maven {  url 'https://maven.blamejared.com' } // patchouli
 	maven {  url = "https://repo.spongepowered.org/maven" } // mixin
     maven {	 url "https://dvs1.progwml6.com/files/maven/" } // no idea
 	maven {  url = 'https://maven.parchmentmc.org'  }
+	maven {
+		name = 'GeckoLib'
+		url 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/'
+		content {
+			includeGroupByRegex("software\\.bernie.*")
+			includeGroup("com.eliotlash.mclib")
+		}
+	}
+	maven { url "https://maven.tterrag.com/" }
+	maven {
+		url "https://www.cursemaven.com"
+		content {
+			includeGroup "curse.maven"
+		}
+	}
+	maven { url "https://jitpack.io" }
 }
 
 dependencies {
@@ -118,28 +133,7 @@ curseforge {
     }
 }
 
-modrinth {
-    token = findProperty('modrinthKey') ?: '0'
-    projectId = "IpUWAlqM"
-    versionNumber = project.version
-	versionName = "Enigmatic Legacy v" + project.version
-    versionType = "release"
-	changelog = "See on CurseForge: https://www.curseforge.com/minecraft/mc-mods/enigmatic-legacy/files"
-    uploadFile = jar
-    gameVersions = [ project.version_mc ]
-	loaders = [ 'forge' ]
-    dependencies {
-		// The scope can be `required`, `optional`, or `incompatible`
-		required.project "nU0bVIaL"
-		required.project "vvuO3ImH"
-		required.project "40FYwb4z"
-    }
-	
-	syncBodyFrom = rootProject.file("docs/README.md").text
-}
-
 task upload {
-	dependsOn('modrinth')
 	dependsOn('curseforge')
 }
 
@@ -149,8 +143,6 @@ tasks.withType(JavaCompile) {
 
 jar.finalizedBy('reobfJar')
 //publish.dependsOn('reobfJar')
-
-tasks.modrinth.dependsOn(tasks.modrinthSyncBody)
 
 publishing {
 

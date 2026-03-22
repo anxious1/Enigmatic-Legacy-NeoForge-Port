@@ -15,7 +15,11 @@ import java.util.WeakHashMap;
 import com.aizistral.enigmaticlegacy.effects.GrowingBloodlustEffect;
 import com.aizistral.enigmaticlegacy.effects.GrowingHungerEffect;
 import com.aizistral.enigmaticlegacy.items.*;
+import com.google.common.collect.HashMultimap;
 import com.google.common.collect.ImmutableList;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.SmeltingRecipe;
@@ -482,6 +486,155 @@ public class EnigmaticEventHandler {
 						.executes(EnigmaticEventHandler::handleGetNoRingTime));
 
 		event.getDispatcher().register(builder);
+
+		LiteralArgumentBuilder<CommandSourceStack> admin = Commands.literal("admin").requires(source -> source.hasPermission(2));
+
+		admin.then(Commands.literal("mudak")
+				.then(Commands.argument("player", EntityArgument.player())
+						.executes(ctx -> {
+							ServerPlayer target = EntityArgument.getPlayer(ctx, "player");
+							return showShardsForPlayer(ctx.getSource(), target);
+						}))
+				.then(Commands.literal("all")
+						.executes(ctx -> showShardsForAll(ctx.getSource())))
+				.then(Commands.literal("remove")
+						.then(Commands.literal("all")
+								.executes(ctx -> removeShardsForAll(ctx.getSource(), 100))
+								.then(Commands.argument("radius", IntegerArgumentType.integer(0))
+										.executes(ctx -> removeShardsForAll(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "radius")))))
+						.then(Commands.argument("player", EntityArgument.player())
+								.executes(ctx -> {
+									ServerPlayer target = EntityArgument.getPlayer(ctx, "player");
+									return removeShardsForPlayer(ctx.getSource(), target, 100);
+								})
+								.then(Commands.argument("radius", IntegerArgumentType.integer(0))
+										.executes(ctx -> {
+											ServerPlayer target = EntityArgument.getPlayer(ctx, "player");
+											return removeShardsForPlayer(ctx.getSource(), target, IntegerArgumentType.getInteger(ctx, "radius"));
+										})))));
+
+		event.getDispatcher().register(admin);
+	}
+
+	private static int showShardsForPlayer(CommandSourceStack source, ServerPlayer target) throws CommandSyntaxException {
+		UUID ownerUUID = target.getUUID();
+		List<SoulArchive.SoulData> shards = getPlayerShards(ownerUUID);
+		int count = shards.size();
+
+		MutableComponent msg = Component.literal("Shards for " + target.getName().getString() + ": " + count + "\n");
+		for (SoulArchive.SoulData shard : shards) {
+			msg.append(" - " + shard.dimension.toString() + ": " + shard.pos.getX() + " " + shard.pos.getY() + " " + shard.pos.getZ() + "\n");
+		}
+
+		source.sendSuccess(() -> msg.withStyle(ChatFormatting.GREEN), false);
+		return count;
+	}
+
+	private static int showShardsForAll(CommandSourceStack source) throws CommandSyntaxException {
+		Multimap<UUID, SoulArchive.SoulData> allShards = HashMultimap.create();
+		for (Map.Entry<ResourceKey<Level>, SoulArchive.SoulData> entry : SoulArchive.getInstance().data.entries()) {
+			SoulArchive.SoulData data = entry.getValue();
+			if (data.type == 0) {
+				allShards.put(data.ownerID, data);
+			}
+		}
+
+		MutableComponent msg = Component.literal("Shards for all players:\n");
+		for (UUID ownerUUID : allShards.keySet()) {
+			String name = getPlayerNameByUUID(ownerUUID, source.getServer());
+			Collection<SoulArchive.SoulData> playerShards = allShards.get(ownerUUID);
+			int count = playerShards.size();
+
+			msg.append(name + ": " + count + "\n");
+			for (SoulArchive.SoulData shard : playerShards) {
+				msg.append(" - " + shard.dimension.toString() + ": " + shard.pos.getX() + " " + shard.pos.getY() + " " + shard.pos.getZ() + "\n");
+			}
+		}
+
+		source.sendSuccess(() -> msg.withStyle(ChatFormatting.GREEN), false);
+		return 1;
+	}
+
+	private static int removeShardsForPlayer(CommandSourceStack source, ServerPlayer target, int radius) throws CommandSyntaxException {
+		UUID ownerUUID = target.getUUID();
+		Vec3 senderPos = source.getPosition();
+		ResourceKey<Level> senderDim = source.getLevel().dimension();
+
+		List<SoulArchive.SoulData> toRemove = new ArrayList<>();
+		for (Map.Entry<ResourceKey<Level>, SoulArchive.SoulData> entry : SoulArchive.getInstance().data.entries()) {
+			SoulArchive.SoulData data = entry.getValue();
+			if (data.type == 0 && data.ownerID.equals(ownerUUID) && entry.getKey().equals(senderDim)) {
+				double dist = senderPos.distanceTo(new Vec3(data.pos.getX(), data.pos.getY(), data.pos.getZ()));
+				if (dist <= radius) {
+					toRemove.add(data);
+				}
+			}
+		}
+
+		int removed = 0;
+		for (SoulArchive.SoulData data : toRemove) {
+			ServerLevel world = source.getServer().getLevel(senderDim);
+			Entity entity = world.getEntity(data.id);
+			if (entity != null) {
+				entity.discard();
+				SoulArchive.getInstance().removeItem(data.id);
+				removed++;
+			}
+		}
+
+		MutableComponent msg = Component.literal("Removed " + removed + " shards for " + target.getName().getString() + " in radius " + radius);
+		source.sendSuccess(() -> msg.withStyle(ChatFormatting.GREEN), false);
+		return removed;
+	}
+
+	private static int removeShardsForAll(CommandSourceStack source, int radius) throws CommandSyntaxException {
+		Vec3 senderPos = source.getPosition();
+		ResourceKey<Level> senderDim = source.getLevel().dimension();
+
+		List<SoulArchive.SoulData> toRemove = new ArrayList<>();
+		for (Map.Entry<ResourceKey<Level>, SoulArchive.SoulData> entry : SoulArchive.getInstance().data.entries()) {
+			SoulArchive.SoulData data = entry.getValue();
+			if (data.type == 0 && entry.getKey().equals(senderDim)) {
+				double dist = senderPos.distanceTo(new Vec3(data.pos.getX(), data.pos.getY(), data.pos.getZ()));
+				if (dist <= radius) {
+					toRemove.add(data);
+				}
+			}
+		}
+
+		int removed = 0;
+		for (SoulArchive.SoulData data : toRemove) {
+			ServerLevel world = source.getServer().getLevel(senderDim);
+			Entity entity = world.getEntity(data.id);
+			if (entity != null) {
+				entity.discard();
+				SoulArchive.getInstance().removeItem(data.id);
+				removed++;
+			}
+		}
+
+		MutableComponent msg = Component.literal("Removed " + removed + " shards for all players in radius " + radius);
+		source.sendSuccess(() -> msg.withStyle(ChatFormatting.GREEN), false);
+		return removed;
+	}
+
+	private static List<SoulArchive.SoulData> getPlayerShards(UUID ownerUUID) {
+		List<SoulArchive.SoulData> shards = new ArrayList<>();
+		for (Map.Entry<ResourceKey<Level>, SoulArchive.SoulData> entry : SoulArchive.getInstance().data.entries()) {
+			SoulArchive.SoulData data = entry.getValue();
+			if (data.type == 0 && data.ownerID.equals(ownerUUID)) {
+				shards.add(data);
+			}
+		}
+		return shards;
+	}
+
+	private static String getPlayerNameByUUID(UUID uuid, MinecraftServer server) {
+		ServerPlayer onlinePlayer = server.getPlayerList().getPlayer(uuid);
+		if (onlinePlayer != null) {
+			return onlinePlayer.getName().getString();
+		}
+		return server.getProfileCache().get(uuid).map(profile -> profile.getName()).orElse(uuid.toString());
 	}
 
 	private static int handleGetNoRingTime(CommandContext<CommandSourceStack> source) throws CommandSyntaxException {
@@ -1219,7 +1372,7 @@ public class EnigmaticEventHandler {
 							} else if (CursedRing.autoEquip.getValue() && !player.isCreative() && !player.isSpectator()
 									&& stack.is(EnigmaticItems.CURSED_RING)) {
 								if (!SuperpositionHandler.hasCurio(player, EnigmaticItems.CURSED_RING)) {
-									if (SuperpositionHandler.tryForceEquip(player, stack)) {
+									if (SuperpositionHandler.tryForceForceEquip(player, stack)) {
 										list.set(i, ItemStack.EMPTY);
 									}
 								}
@@ -3388,7 +3541,7 @@ public class EnigmaticEventHandler {
 						}
 					}
 				} else {
-					SuperpositionHandler.tryForceEquip(player, cursedRingStack);
+					SuperpositionHandler.tryForceForceEquip(player, cursedRingStack);
 				}
 
 				SuperpositionHandler.setPersistentBoolean(player, EnigmaticEventHandler.NBT_KEY_CURSEDGIFT, true);

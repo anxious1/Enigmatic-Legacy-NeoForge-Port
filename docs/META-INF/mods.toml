@@ -44,3 +44,9 @@ ${mod_description}
     versionRange="${dep_caelus}"
     ordering="NONE"
     side="BOTH"
+[[dependencies.${mod_id}]]
+    modId="intro"
+    mandatory=true
+    versionRange="${dep_intro}"
+    ordering="AFTER"
+    side="CLIENT"

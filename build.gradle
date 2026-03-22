@@ -28,10 +28,6 @@ buildscript {
     }
 }
 
-plugins {
-    id "com.modrinth.minotaur" version "2.+"
-}
-
 println("Applying plugins...")
 
 apply plugin: 'eclipse'
@@ -78,6 +74,15 @@ dependencies {
 	implementation fg.deobf('generic:Patchouli:1.20.1-81-FORGE')
 	implementation fg.deobf('generic:caelus:forge-3.1.0+1.20')
 	implementation fg.deobf('generic:jei:1.18.2-forge-10.2.1.283-stripped')
+	implementation fg.deobf('intro:Intro:0.0.1-FORGE-1.20.X')
+	runtimeOnly fg.deobf("curse.maven:better-combat-by-daedelus-639842:5266134")
+	runtimeOnly "curse.maven:watermedia-869524:7281929"
+	runtimeOnly "curse.maven:watermedia-yt-plugin-1395870:7543999"
+	runtimeOnly fg.deobf("software.bernie.geckolib:geckolib-forge-1.20.1:4.7")
+	runtimeOnly "com.eliotlash.mclib:mclib:20"
+	runtimeOnly fg.deobf("curse.maven:playeranimator-658587:4587214")
+	runtimeOnly fg.deobf("curse.maven:cloth-config-348521:5729105")
+	runtimeOnly fg.deobf("curse.maven:combat-roll-678036:5625925")
 	
 	// These are 1.19 dependencies
 	//compileOnly fg.deobf('generic:curios:forge-1.19.4-5.1.5.3')
@@ -166,7 +171,8 @@ processResources {
 		'dep_minecraft': dep_minecraft, 
 		'dep_patchouli': dep_patchouli, 
 		'dep_curios': dep_curios,
-		'dep_caelus': dep_caelus
+		'dep_caelus': dep_caelus,
+		'dep_intro': dep_intro
 		rename 'mods.toml', 'META-INF/mods.toml'
     }
 

@@ -135,7 +135,7 @@ public class EnigmaticEye extends ItemBaseCurio {
 		if (pEntity instanceof ServerPlayer player && !this.isDormant(pStack)) {
 			if (!TransientPlayerData.get(player).getUnlockedNarrator()) {
 				TransientPlayerData.get(player).setUnlockedNarrator(true);
-				Quote.getRandom(Quote.NARRATOR_INTROS).play(player, 60);
+				Quote.ANOTHER_DEMIGOD.play(player, 60);
 			}
 
 			if (player.tickCount % 100 == 0)
@@ -162,7 +162,7 @@ public class EnigmaticEye extends ItemBaseCurio {
 				if (!wasNarratorUnlocked) {
 					data.setUnlockedNarrator(true);
 					data.needsSync = true;
-					Quote.getRandom(Quote.NARRATOR_INTROS).play(player, 80);
+					Quote.ANOTHER_DEMIGOD.play(player, 80);
 				}
 
 				if (!SuperpositionHandler.hasAdvancement(player, EYE_ADVANCEMENT)) {

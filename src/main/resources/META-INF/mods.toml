@@ -12,3 +12,9 @@ credits="no_credits"
 description='''
 Dummy mods.toml specification; required for Eclipse runs to work properly.
 '''
+[[dependencies.enigmaticlegacy]]
+    modId="intro"
+    mandatory=true
+    versionRange="[0.0.1,)"
+    ordering="AFTER"
+    side="CLIENT"

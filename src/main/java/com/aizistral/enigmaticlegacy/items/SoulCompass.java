@@ -2,14 +2,17 @@ package com.aizistral.enigmaticlegacy.items;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 import javax.annotation.Nullable;
 
 import com.aizistral.enigmaticlegacy.EnigmaticLegacy;
 import com.aizistral.enigmaticlegacy.api.items.ICursed;
+import com.aizistral.enigmaticlegacy.handlers.SoulArchive;
 import com.aizistral.enigmaticlegacy.handlers.SuperpositionHandler;
 import com.aizistral.enigmaticlegacy.helpers.ItemLoreHelper;
 import com.aizistral.enigmaticlegacy.items.generic.ItemBase;
+import com.aizistral.enigmaticlegacy.packets.clients.PacketUpdateCompass;
 import com.google.common.base.Objects;
 
 import net.minecraft.client.gui.screens.Screen;
@@ -24,20 +27,27 @@ import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
+import net.minecraft.util.Tuple;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.CompassItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biomes;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import com.aizistral.enigmaticlegacy.entities.PermanentItemEntity;
+import net.minecraftforge.network.PacketDistributor;
 
 // TODO Make wayfinder make soul crystals glow, also give it the mode to point to personal crystals only
 public class SoulCompass extends ItemBase implements ICursed {
@@ -47,6 +57,8 @@ public class SoulCompass extends ItemBase implements ICursed {
 	private CompassWobble wobbleRandom;
 	@Nullable @OnlyIn(Dist.CLIENT)
 	private BlockPos nearestCrystal;
+	@OnlyIn(Dist.CLIENT)
+	private long lastUpdateTick;
 
 	public SoulCompass() {
 		super(getDefaultProperties().rarity(Rarity.EPIC).stacksTo(1).fireResistant());
@@ -56,30 +68,14 @@ public class SoulCompass extends ItemBase implements ICursed {
 	public void setNearestCrystal(BlockPos nearestCrystal) {
 		if (!Objects.equal(this.nearestCrystal, nearestCrystal)) {
 			if (nearestCrystal != null && this.nearestCrystal != null) {
-				//BlockPos playerPos = Minecraft.getInstance().player.blockPosition();
-				//BlockPos oldPos = this.nearestCrystal.subtract(playerPos);
-				//BlockPos newPos = nearestCrystal.subtract(playerPos);
-
-				//float bareAngle = this.getAngle(newPos, oldPos) / 360F;
-
-				//if (bareAngle < 0.5F) {
-				//	bareAngle += 0.5F;
-				//}
-
-				//float angle = Mth.positiveModulo(bareAngle, 1F);
-				//angle = 0.5F - (angle - 0.25F);
-
 				this.wobble.rotation = 1.0;
 				this.wobble.deltaRotation = 0.3;
-				//System.out.println("Bare Angle: " + bareAngle);
-				//System.out.println("Angle: " + angle);
 			} else {
 				this.wobble.rotation = this.wobbleRandom.rotation;
 				this.wobble.deltaRotation = this.wobbleRandom.deltaRotation;
 			}
 
 			this.nearestCrystal = nearestCrystal;
-			//System.out.println("Nearest crystal set: " + nearestCrystal);
 		}
 	}
 
@@ -96,7 +92,7 @@ public class SoulCompass extends ItemBase implements ICursed {
 
 	@Override
 	@OnlyIn(Dist.CLIENT)
-	public void appendHoverText(ItemStack stack, Level world, List<Component> list, TooltipFlag flag) {
+	public void appendHoverText(ItemStack stack, Level worldIn, List<Component> list, TooltipFlag flagIn) {
 		if (Screen.hasShiftDown()) {
 			ItemLoreHelper.addLocalizedString(list, "tooltip.enigmaticlegacy.soulCompass1");
 		} else {
@@ -109,7 +105,7 @@ public class SoulCompass extends ItemBase implements ICursed {
 
 	@OnlyIn(Dist.CLIENT)
 	public void registerVariants() {
-		this.wobble = new CompassWobble(0.1);
+		this.wobble = new CompassWobble(0.5); // Увеличили для плавности
 		this.wobbleRandom = new CompassWobble(0.6); // 0.6 to make it GO FASTA
 
 		ItemProperties.register(this, new ResourceLocation("angle"), new ClampedItemPropertyFunction() {
@@ -132,7 +128,7 @@ public class SoulCompass extends ItemBase implements ICursed {
 					BlockPos target = this.getTargetPosition();
 					long gameTime = level.getGameTime();
 
-					if (target != null && !(entity.position().distanceToSqr(target.getX() + 0.5D, entity.position().y(), target.getZ() + 0.5D) < 1.0E-5F)) {
+					if (target != null && !(entity.position().distanceToSqr(target.getX() + 0.5D, entity.position().y(), target.getZ() + 0.5D) < 1.0D)) {
 						boolean isLocalPlayer = living instanceof Player && ((Player)living).isLocalPlayer();
 						double bodyRotation = 0.0D;
 
@@ -211,6 +207,63 @@ public class SoulCompass extends ItemBase implements ICursed {
 		return Math.atan2(pos.z() - entity.getZ(), pos.x() - entity.getX());
 	}
 
+	@Override
+	public void inventoryTick(ItemStack stack, Level level, Entity entity, int slot, boolean held) {
+		super.inventoryTick(stack, level, entity, slot, held);
+		if (level.isClientSide && entity instanceof Player player) {
+			updateNearestCrystal(player, level, stack); // Локальный поиск только для glow
+		} else if (!level.isClientSide && entity instanceof Player player) {
+			// Сервер: Поиск через SoulArchive для глобальной позиции
+			Optional<Tuple<UUID, BlockPos>> optional = SoulArchive.getInstance().findNearest(player, player.blockPosition());
+			BlockPos pos = optional.isPresent() ? optional.get().getB() : null;
+			EnigmaticLegacy.packetInstance.send(PacketDistributor.PLAYER.with(() -> (ServerPlayer) player), new PacketUpdateCompass(pos));
+		}
+	}
+
+	@OnlyIn(Dist.CLIENT)
+	private void updateNearestCrystal(Player player, Level level, ItemStack stack) {
+		long gameTime = level.getGameTime();
+		if (gameTime - lastUpdateTick < 10) return;
+		lastUpdateTick = gameTime;
+
+		double closestDist = Double.MAX_VALUE;
+		PermanentItemEntity closestEntity = null;
+
+		// Локальный поиск для glow в радиусе 256
+		AABB searchBox = player.getBoundingBox().inflate(256);
+		List<PermanentItemEntity> items = level.getEntitiesOfClass(PermanentItemEntity.class, searchBox, e -> e.getItem().getItem() instanceof SoulCrystal);
+
+		// Сбрасываем glow для всех найденных
+		for (PermanentItemEntity itemEntity : items) {
+			itemEntity.setGlowingTag(false);
+		}
+
+		for (PermanentItemEntity itemEntity : items) {
+			ItemStack crystal = itemEntity.getItem();
+			CompoundTag tag = crystal.getTag();
+			if (tag != null && tag.hasUUID("SoulOwner") && tag.getUUID("SoulOwner").equals(player.getUUID())) {
+				double dist = player.distanceToSqr(itemEntity);
+				if (dist < closestDist) {
+					closestDist = dist;
+					closestEntity = itemEntity;
+				}
+			}
+		}
+
+		if (closestEntity != null) {
+			closestEntity.setGlowingTag(true);
+		}
+	}
+
+	@Override
+	public InteractionResultHolder<ItemStack> use(Level world, Player player, InteractionHand hand) {
+		ItemStack stack = player.getItemInHand(hand);
+		if (player.isCrouching()) {
+			return InteractionResultHolder.success(stack);
+		}
+		return super.use(world, player, hand);
+	}
+
 	@OnlyIn(Dist.CLIENT)
 	private static class CompassWobble {
 		double needleMobility;
@@ -236,5 +289,4 @@ public class SoulCompass extends ItemBase implements ICursed {
 			this.rotation = Mth.positiveModulo(this.rotation + this.deltaRotation, 1.0D);
 		}
 	}
-
 }

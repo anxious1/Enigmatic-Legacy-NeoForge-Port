@@ -41,7 +41,7 @@ public class SoulArchive {
 	private static final Charset UTF8 = Charset.forName("UTF-8");
 	private static SoulArchive instance;
 	private final File saveFile;
-	private final Multimap<ResourceKey<Level>, SoulData> data = HashMultimap.create();
+	public final Multimap<ResourceKey<Level>, SoulData> data = HashMultimap.create();
 
 	public SoulArchive(File saveFolder) {
 		Preconditions.checkArgument(saveFolder.exists() && saveFolder.isDirectory(),
@@ -152,12 +152,12 @@ public class SoulArchive {
 		instance.load();
 	}
 
-	private static class SoulData {
-		private ResourceLocation dimension;
-		private UUID id;
-		private UUID ownerID;
-		private BlockPos pos;
-		private int type;
+	public static class SoulData {
+		public ResourceLocation dimension;
+		public UUID id;
+		public UUID ownerID;
+		public BlockPos pos;
+		public int type;
 
 		SoulData(ResourceLocation dimension, UUID id, UUID ownerID, BlockPos pos, int type) {
 			this.dimension = dimension;

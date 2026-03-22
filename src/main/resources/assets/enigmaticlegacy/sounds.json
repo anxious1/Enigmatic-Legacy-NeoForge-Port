@@ -121,14 +121,6 @@
       }
     ]
   },
-  "quote.another_eon": {
-    "sounds": [
-      {
-        "name": "enigmaticlegacy:quote/another_eon",
-        "stream": false
-      }
-    ]
-  },
   "quote.death_may": {
     "sounds": [
       {
@@ -173,14 +165,6 @@
     "sounds": [
       {
         "name": "enigmaticlegacy:quote/only_because",
-        "stream": false
-      }
-    ]
-  },
-  "quote.perhaps_you": {
-    "sounds": [
-      {
-        "name": "enigmaticlegacy:quote/perhaps_you",
         "stream": false
       }
     ]
