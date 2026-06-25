@@ -48,11 +48,11 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.common.ToolAction;
-import net.minecraftforge.common.ToolActions;
-import net.minecraftforge.network.PacketDistributor;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
+import net.neoforged.neoforge.common.ItemAbility;
+import net.neoforged.neoforge.common.ItemAbilities;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 // TODO Make sure Astral Breaker actually works
 // ... and fix the thing where it works like shears?
@@ -174,10 +174,10 @@ public class AstralBreaker extends ItemBaseTool implements IMultiblockMiningTool
 	}
 
 	@Override
-	public boolean canPerformAction(ItemStack stack, ToolAction toolAction) {
-		return toolAction == ToolActions.AXE_DIG || toolAction == ToolActions.PICKAXE_DIG
-				|| toolAction == ToolActions.SHOVEL_DIG || toolAction == ToolActions.HOE_DIG
-				|| toolAction == ToolActions.SWORD_DIG;
+	public boolean canPerformAction(ItemStack stack, ItemAbility toolAction) {
+		return toolAction == ItemAbilities.AXE_DIG || toolAction == ItemAbilities.PICKAXE_DIG
+				|| toolAction == ItemAbilities.SHOVEL_DIG || toolAction == ItemAbilities.HOE_DIG
+				|| toolAction == ItemAbilities.SWORD_DIG;
 	}
 
 }

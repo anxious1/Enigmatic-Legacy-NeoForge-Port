@@ -139,7 +139,7 @@ public class MixinPlayerList {
 		this.playersByUUID.put(newPlayer.getUUID(), newPlayer);
 		newPlayer.initInventoryMenu();
 		newPlayer.setHealth(newPlayer.getHealth());
-		net.minecraftforge.event.ForgeEventFactory.firePlayerRespawnEvent(newPlayer, keep);
+		net.neoforged.neoforge.event.ForgeEventFactory.firePlayerRespawnEvent(newPlayer, keep);
 
 		if (usedAnchorCharge && pos != null) {
 			newPlayer.connection.send(new ClientboundSoundPacket(SoundEvents.RESPAWN_ANCHOR_DEPLETE, SoundSource.BLOCKS, pos.getX(), pos.getY(), pos.getZ(), 1.0F, 1.0F, newLevel.getRandom().nextLong()));

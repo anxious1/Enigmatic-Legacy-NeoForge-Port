@@ -1,8 +1,10 @@
 package com.aizistral.enigmaticlegacy.client;
 
+import com.aizistral.enigmaticlegacy.EnigmaticLegacy;
 import com.aizistral.enigmaticlegacy.gui.GUIUtils;
 import com.aizistral.enigmaticlegacy.handlers.SuperpositionHandler;
 import com.mojang.blaze3d.platform.Window;
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 
 import net.client.intro.subtitles.IntroSubtitleSettings;
@@ -10,19 +12,24 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.LevelLoadingScreen;
+import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.ReceivingLevelScreen;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.client.event.RenderGuiEvent;
-import net.minecraftforge.client.event.ScreenEvent;
-import net.minecraftforge.event.TickEvent.PlayerTickEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
+import net.neoforged.neoforge.client.event.RenderGuiEvent;
+import net.neoforged.neoforge.client.event.ScreenEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import net.neoforged.bus.api.SubscribeEvent;
 
 @OnlyIn(Dist.CLIENT)
 public class QuoteHandler {
@@ -41,6 +48,11 @@ public class QuoteHandler {
 	private static final long CHAINED_TEXT_FADE_OUT_MILLIS = 200L;
 	private static final long CHAINED_BACKGROUND_FADE_OUT_MILLIS = 100L;
 	private static final long MIN_REMAINING_MILLIS = 16L;
+	private static final ResourceLocation[] EYE_ANIMATION_IN = makeEyeAnimationFrames("in", "in", 12);
+	private static final ResourceLocation[] EYE_ANIMATION_LOOP = makeEyeAnimationFrames("loop", "loop", 20);
+	private static final ResourceLocation[] EYE_ANIMATION_OUT = makeEyeAnimationFrames("out", "out", 11);
+	private static final AnimatedScreenEffect SLUMBERING_EYE_EFFECT = new AnimatedScreenEffect(EYE_ANIMATION_IN,
+			EYE_ANIMATION_LOOP, EYE_ANIMATION_OUT);
 	private Quote currentQuote = null;
 	private long startedPlaying = -1;
 	private int delayTicks = -1;
@@ -64,7 +76,7 @@ public class QuoteHandler {
 
 	@SubscribeEvent
 	public void onPlayerTick(PlayerTickEvent event) {
-		if (event.player == Minecraft.getInstance().player) {
+		if (event.getEntity() == Minecraft.getInstance().player) {
 			if (this.delayTicks > 0 && !(Minecraft.getInstance().screen instanceof LevelLoadingScreen)
 					&& !(Minecraft.getInstance().screen instanceof ReceivingLevelScreen)) {
 				this.delayTicks--;
@@ -82,16 +94,40 @@ public class QuoteHandler {
 	}
 
 	@SubscribeEvent
+	public void onOverlayRenderPre(RenderGuiEvent.Pre event) {
+		this.renderSlumberingEyeAnimation(event.getGuiGraphics(), Minecraft.getInstance().getWindow(),
+				this.currentQuote != null && this.delayTicks <= 0 && Minecraft.getInstance().screen == null);
+	}
+
+	@SubscribeEvent
 	public void onOverlayRender(RenderGuiEvent.Post event) {
+		if (this.shouldClearForContext()) {
+			this.clearQuote();
+			return;
+		}
+
 		if (Minecraft.getInstance().screen != null || this.currentQuote == null || this.delayTicks > 0)
 			return;
 
-		this.drawQuote(event.getGuiGraphics(), event.getWindow());
+		this.drawQuote(event.getGuiGraphics(), Minecraft.getInstance().getWindow());
+	}
+
+	@SubscribeEvent
+	public void onScreenRenderPre(ScreenEvent.Render.Pre event) {
+		this.renderSlumberingEyeAnimation(event.getGuiGraphics(), Minecraft.getInstance().getWindow(),
+				this.currentQuote != null && this.delayTicks <= 0
+						&& this.shouldRenderOnScreen(Minecraft.getInstance().screen));
 	}
 
 	@SubscribeEvent
 	public void onScreenRender(ScreenEvent.Render.Post event) {
-		if (this.currentQuote != null && this.delayTicks <= 0) {
+		if (this.shouldClearForContext()) {
+			this.clearQuote();
+			return;
+		}
+
+		if (this.currentQuote != null && this.delayTicks <= 0
+				&& this.shouldRenderOnScreen(Minecraft.getInstance().screen)) {
 			this.drawQuote(event.getGuiGraphics(), Minecraft.getInstance().getWindow());
 			Minecraft.getInstance().getSoundManager().resume();
 		}
@@ -187,6 +223,44 @@ public class QuoteHandler {
 		stack.popPose();
 	}
 
+	private void renderSlumberingEyeAnimation(GuiGraphics graphics, Window window, boolean active) {
+		Minecraft mc = Minecraft.getInstance();
+
+		if (mc.player == null || mc.level == null)
+			return;
+
+		SLUMBERING_EYE_EFFECT.update(active, mc.player.tickCount);
+		ResourceLocation frame = SLUMBERING_EYE_EFFECT.getCurrentFrameTexture();
+
+		if (frame == null)
+			return;
+
+		int screenWidth = window.getGuiScaledWidth();
+		int screenHeight = window.getGuiScaledHeight();
+
+		RenderSystem.enableBlend();
+		RenderSystem.defaultBlendFunc();
+		RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+		graphics.blit(frame, 0, 0, 0.0F, 0.0F, screenWidth, screenHeight, screenWidth, screenHeight);
+		RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+		RenderSystem.disableBlend();
+	}
+
+	private boolean shouldClearForContext() {
+		Minecraft mc = Minecraft.getInstance();
+		return this.currentQuote != null && (mc.level == null || mc.player == null);
+	}
+
+	private boolean shouldRenderOnScreen(Screen screen) {
+		return !(screen instanceof AbstractContainerScreen<?>) && !(screen instanceof PauseScreen)
+				&& !(screen instanceof TitleScreen);
+	}
+
+	private void clearQuote() {
+		this.currentQuote = null;
+		this.startedPlaying = this.delayTicks = -1;
+	}
+
 	private int computeAlpha(long elapsedMillis, long remainingMillis, long fadeInMillis, long fadeOutMillis) {
 		float fadeIn = Math.min(1.0F, elapsedMillis / (float) fadeInMillis);
 		float fadeOut = Math.min(1.0F, remainingMillis / (float) fadeOutMillis);
@@ -227,5 +301,102 @@ public class QuoteHandler {
 		return color | (alphaInt << 24);
 	}
 
+	private static ResourceLocation[] makeEyeAnimationFrames(String phase, String prefix, int count) {
+		ResourceLocation[] frames = new ResourceLocation[count];
+
+		for (int i = 0; i < count; i++) {
+			frames[i] = new ResourceLocation(EnigmaticLegacy.MODID,
+					String.format("textures/gui/slumbering_eye_quote/%s/%s_%05d.png", phase, prefix, i));
+		}
+
+		return frames;
+	}
+
+	private static class AnimatedScreenEffect {
+		private final ResourceLocation[] inFrames;
+		private final ResourceLocation[] loopFrames;
+		private final ResourceLocation[] outFrames;
+		private EffectPhase phase = EffectPhase.IDLE;
+		private int frame = 0;
+		private int lastTick = -1;
+
+		private AnimatedScreenEffect(ResourceLocation[] inFrames, ResourceLocation[] loopFrames,
+				ResourceLocation[] outFrames) {
+			this.inFrames = inFrames;
+			this.loopFrames = loopFrames;
+			this.outFrames = outFrames;
+		}
+
+		private void update(boolean active, int gameTick) {
+			if (this.lastTick == gameTick)
+				return;
+
+			this.lastTick = gameTick;
+
+			if (active) {
+				this.updateActive();
+			} else {
+				this.updateInactive();
+			}
+		}
+
+		private ResourceLocation getCurrentFrameTexture() {
+			return switch (this.phase) {
+				case IN -> this.inFrames[this.frame];
+				case LOOP -> this.loopFrames[this.frame];
+				case OUT -> this.outFrames[this.frame];
+				case IDLE -> null;
+			};
+		}
+
+		private void updateActive() {
+			switch (this.phase) {
+				case IDLE, OUT -> {
+					this.phase = EffectPhase.IN;
+					this.frame = 0;
+				}
+				case IN -> this.advanceIn();
+				case LOOP -> this.frame = (this.frame + 1) % this.loopFrames.length;
+			}
+		}
+
+		private void updateInactive() {
+			switch (this.phase) {
+				case IDLE -> {
+					// NO-OP
+				}
+				case OUT -> this.advanceOut();
+				case IN, LOOP -> {
+					this.phase = EffectPhase.OUT;
+					this.frame = 0;
+				}
+			}
+		}
+
+		private void advanceIn() {
+			this.frame++;
+
+			if (this.frame >= this.inFrames.length) {
+				this.phase = EffectPhase.LOOP;
+				this.frame = 0;
+			}
+		}
+
+		private void advanceOut() {
+			this.frame++;
+
+			if (this.frame >= this.outFrames.length) {
+				this.phase = EffectPhase.IDLE;
+				this.frame = 0;
+			}
+		}
+	}
+
+	private enum EffectPhase {
+		IDLE,
+		IN,
+		LOOP,
+		OUT
+	}
 
 }

@@ -17,10 +17,10 @@ import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.Tier;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.common.ToolAction;
+import net.neoforged.neoforge.common.ItemAbility;
 
 public abstract class ItemBaseTool extends DiggerItem implements ICreativeTabMember {
-	public Set<ToolAction> toolActions;
+	public Set<ItemAbility> toolActions;
 	public Set<TagKey<Block>> effectiveTags;
 
 	public ItemBaseTool(float attackDamageIn, float attackSpeedIn, Tier tier, Properties builder, Set<TagKey<Block>> effectiveBlocksIn) {
@@ -57,7 +57,7 @@ public abstract class ItemBaseTool extends DiggerItem implements ICreativeTabMem
 		return state.is(tag);
 	}
 	@Override
-	public boolean canPerformAction(ItemStack stack, ToolAction toolAction) {
+	public boolean canPerformAction(ItemStack stack, ItemAbility toolAction) {
 		return super.canPerformAction(stack, toolAction) || this.toolActions.contains(toolAction);
 	}
 

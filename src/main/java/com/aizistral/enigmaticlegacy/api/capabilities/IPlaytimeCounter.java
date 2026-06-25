@@ -1,15 +1,10 @@
 package com.aizistral.enigmaticlegacy.api.capabilities;
 
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.Tag;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.common.capabilities.AutoRegisterCapability;
-import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.common.capabilities.CapabilityManager;
-import net.minecraftforge.common.capabilities.CapabilityToken;
-import net.minecraftforge.common.util.INBTSerializable;
+import net.neoforged.neoforge.common.util.INBTSerializable;
 
-@AutoRegisterCapability
 public interface IPlaytimeCounter extends INBTSerializable<CompoundTag> {
 	public static final IPlaytimeCounter DEFAULT = new IPlaytimeCounter() {
 		@Override
@@ -48,18 +43,18 @@ public interface IPlaytimeCounter extends INBTSerializable<CompoundTag> {
 		}
 
 		@Override
-		public CompoundTag serializeNBT() {
+		public CompoundTag serializeNBT(HolderLookup.Provider provider) {
 			return new CompoundTag();
 		}
 
 		@Override
-		public void deserializeNBT(CompoundTag nbt) {
+		public void deserializeNBT(HolderLookup.Provider provider, CompoundTag nbt) {
 			// NO-OP
 		}
 	};
 
 	public static IPlaytimeCounter get(Player player) {
-		return player.getCapability(EnigmaticCapabilities.PLAYTIME_COUNTER).orElse(DEFAULT);
+		return PlayerPlaytimeCounter.get(player);
 	}
 
 	public long getTimeWithoutCurses();
@@ -77,9 +72,9 @@ public interface IPlaytimeCounter extends INBTSerializable<CompoundTag> {
 	public void matchStats();
 
 	@Override
-	public CompoundTag serializeNBT();
+	public CompoundTag serializeNBT(HolderLookup.Provider provider);
 
 	@Override
-	public void deserializeNBT(CompoundTag nbt);
+	public void deserializeNBT(HolderLookup.Provider provider, CompoundTag nbt);
 
 }

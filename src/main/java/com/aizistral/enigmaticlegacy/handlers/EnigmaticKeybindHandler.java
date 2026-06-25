@@ -12,13 +12,13 @@ import com.aizistral.enigmaticlegacy.registries.EnigmaticItems;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.entity.living.LivingEvent.LivingJumpEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.network.PacketDistributor;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
+import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.event.entity.living.LivingEvent.LivingJumpEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
  * Class for creating and handling keybinds on the client.
@@ -37,8 +37,8 @@ public class EnigmaticKeybindHandler {
 
 	@SubscribeEvent
 	@OnlyIn(Dist.CLIENT)
-	public void onKeyInput(TickEvent.ClientTickEvent event) {
-		if (event.phase != TickEvent.Phase.START || !Minecraft.getInstance().isWindowActive() || Minecraft.getInstance().player == null)
+	public void onKeyInput(ClientTickEvent.Pre event) {
+		if (!Minecraft.getInstance().isWindowActive() || Minecraft.getInstance().player == null)
 			return;
 
 		boolean spaceDown = Minecraft.getInstance().options.keyJump.isDown();
@@ -60,7 +60,8 @@ public class EnigmaticKeybindHandler {
 		}
 
 		if (this.enderRingKey.consumeClick()) {
-			if (Minecraft.getInstance().isWindowActive()) {
+			if (Minecraft.getInstance().isWindowActive()
+					&& SuperpositionHandler.canUseEnderChest(Minecraft.getInstance().player)) {
 				EnigmaticLegacy.packetInstance.send(PacketDistributor.SERVER.noArg(), new PacketEnderRingKey(true));
 			}
 		}

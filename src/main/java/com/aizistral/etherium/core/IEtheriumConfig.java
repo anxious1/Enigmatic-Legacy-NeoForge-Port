@@ -6,6 +6,7 @@ import javax.annotation.Nullable;
 
 import com.aizistral.enigmaticlegacy.objects.Perhaps;
 
+import net.minecraft.core.Holder;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -13,7 +14,7 @@ import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Tier;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraftforge.fml.ModList;
+import net.neoforged.fml.ModList;
 
 public interface IEtheriumConfig {
 
@@ -23,7 +24,7 @@ public interface IEtheriumConfig {
 
 	public String getOwnerMod();
 
-	public ArmorMaterial getArmorMaterial();
+	public Holder<ArmorMaterial> getArmorMaterial();
 
 	public Tier getToolMaterial();
 

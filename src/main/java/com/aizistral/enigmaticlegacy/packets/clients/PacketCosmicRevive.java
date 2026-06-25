@@ -8,7 +8,7 @@ import com.aizistral.enigmaticlegacy.handlers.EnigmaticEventHandler;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.network.NetworkEvent;
+import net.neoforged.neoforge.network.NetworkEvent;
 
 public class PacketCosmicRevive {
 	private int entityID;

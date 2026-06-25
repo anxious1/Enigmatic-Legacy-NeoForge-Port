@@ -44,14 +44,13 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.TickEvent.Phase;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.network.PacketDistributor;
-import top.theillusivec4.caelus.api.CaelusApi;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
+import com.illusivesoulworks.caelus.api.CaelusApi;
 import top.theillusivec4.curios.api.SlotContext;
 import top.theillusivec4.curios.api.type.capability.ICurio.SoundInfo;
 
@@ -63,7 +62,7 @@ public class EnigmaticElytra extends ItemBaseCurio implements IBindable {
 	public EnigmaticElytra() {
 		super(ItemBaseCurio.getDefaultProperties().durability(5000).fireResistant().rarity(Rarity.EPIC));
 		DispenserBlock.registerBehavior(this, ArmorItem.DISPENSE_ITEM_BEHAVIOR);
-		MinecraftForge.EVENT_BUS.register(this);
+		NeoForge.EVENT_BUS.register(this);
 	}
 
 	@Override
@@ -188,20 +187,20 @@ public class EnigmaticElytra extends ItemBaseCurio implements IBindable {
 	}
 
 	@SubscribeEvent
-	public void onPlayerTick(TickEvent.PlayerTickEvent event) {
-		if (event.phase == Phase.START) {
+	public void onPlayerTick(PlayerTickEvent.Pre event) {
+		{
 			ItemStack stack = null;
-			AttributeInstance attribute = event.player.getAttribute(CaelusApi.getInstance().getFlightAttribute());
+			AttributeInstance attribute = event.getEntity().getAttribute(CaelusApi.getInstance().getFallFlyingAttribute());
 			attribute.removeModifier(ELYTRA_MODIFIER);
 
 			if (!attribute.hasModifier(ELYTRA_MODIFIER)) {
-				stack = SuperpositionHandler.getEnigmaticElytra(event.player);
+				stack = SuperpositionHandler.getEnigmaticElytra(event.getEntity());
 				if (stack != null && stack.is(this) && ElytraItem.isFlyEnabled(stack)) {
 					attribute.addTransientModifier(ELYTRA_MODIFIER);
 				}
 			}
 
-			if (event.player instanceof ServerPlayer player)
+			if (event.getEntity() instanceof ServerPlayer player)
 				if (TransientPlayerData.get(player).isElytraBoosting()) {
 					this.boostPlayer(player);
 
@@ -218,13 +217,13 @@ public class EnigmaticElytra extends ItemBaseCurio implements IBindable {
 
 	@SubscribeEvent
 	@OnlyIn(Dist.CLIENT)
-	public void onPlayerTickClient(TickEvent.PlayerTickEvent event) {
-		if (event.phase == Phase.START && event.player.level().isClientSide()) {
-			Player player = event.player;
+	public void onPlayerTickClient(PlayerTickEvent.Pre event) {
+		if (event.getEntity().level().isClientSide()) {
+			Player player = event.getEntity();
 
 			if (TransientPlayerData.get(player).isElytraBoosting()) {
 				if (!player.isFallFlying()) {
-					if (event.player == Minecraft.getInstance().player) {
+					if (event.getEntity() == Minecraft.getInstance().player) {
 						this.handleBoosting(player);
 						return;
 					} else {

@@ -12,8 +12,8 @@ import com.google.gson.JsonElement;
 
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.storage.loot.LootTable;
-import net.minecraftforge.common.ForgeHooks;
-import net.minecraftforge.event.LootTableLoadEvent;
+import net.neoforged.neoforge.common.ForgeHooks;
+import net.neoforged.neoforge.event.LootTableLoadEvent;
 
 /**
  * No dear Forge, if I said my loot is added to tables - my loot WILL BE ADDED TO TABLES.

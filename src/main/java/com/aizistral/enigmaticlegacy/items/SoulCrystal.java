@@ -32,11 +32,12 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.Vanishable;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.network.PacketDistributor;
+import net.neoforged.neoforge.network.PacketDistributor;
 
-public class SoulCrystal extends ItemBase implements IPermanentCrystal, Vanishable {
+public class SoulCrystal extends ItemBase implements IPermanentCrystal {
+	private static final String SOUL_RECALL_VOID_PROTECTION_UNTIL = "enigmaticlegacy.soulRecallVoidProtectionUntil";
+	private static final int SOUL_RECALL_VOID_PROTECTION_TICKS = 60;
 	public Map<Player, Multimap<Attribute, AttributeModifier>> attributeDispatcher = new WeakHashMap<>();
 
 	public SoulCrystal() {
@@ -72,6 +73,8 @@ public class SoulCrystal extends ItemBase implements IPermanentCrystal, Vanishab
 
 		if (lostFragments > 0) {
 			this.setLostCrystals(player, lostFragments - 1);
+			SuperpositionHandler.setPersistentInteger(player, SOUL_RECALL_VOID_PROTECTION_UNTIL,
+					player.tickCount + SOUL_RECALL_VOID_PROTECTION_TICKS);
 
 			if (!player.level().isClientSide) {
 				player.level().playSound(null, BlockPos.containing(player.position()), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 1.0f, 1.0f);
@@ -118,9 +121,10 @@ public class SoulCrystal extends ItemBase implements IPermanentCrystal, Vanishab
 		soulMap.clear();
 
 		int lostFragments = SuperpositionHandler.getPersistentInteger(player, "enigmaticlegacy.lostsoulfragments", 0);
+		int effectiveLostFragments = Math.min(lostFragments, SuperpositionHandler.getMaxAllowedSoulCrystalLoss(player));
 
-		if (lostFragments > 0) {
-			soulMap.put(Attributes.MAX_HEALTH, new AttributeModifier(UUID.fromString("66a2aa2d-7e3c-4af4-882f-bd2b2ded8e7b"), "Lost Soul Health Modifier", -0.1F * lostFragments, AttributeModifier.Operation.MULTIPLY_TOTAL));
+		if (effectiveLostFragments > 0) {
+			soulMap.put(Attributes.MAX_HEALTH, new AttributeModifier(UUID.fromString("66a2aa2d-7e3c-4af4-882f-bd2b2ded8e7b"), "Lost Soul Health Modifier", -0.1F * effectiveLostFragments, AttributeModifier.Operation.MULTIPLY_TOTAL));
 		}
 
 		// Applies new attributes

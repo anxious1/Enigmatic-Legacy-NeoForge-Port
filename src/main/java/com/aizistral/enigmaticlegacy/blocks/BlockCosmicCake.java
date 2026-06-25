@@ -44,7 +44,7 @@ public class BlockCosmicCake extends CakeBlock {
 	};
 
 	public BlockCosmicCake() {
-		super(Properties.copy(Blocks.CAKE));
+		super(Properties.ofFullCopy(Blocks.CAKE));
 	}
 
 	@Override
@@ -75,7 +75,7 @@ public class BlockCosmicCake extends CakeBlock {
 			return InteractionResult.PASS;
 		else {
 			pPlayer.awardStat(Stats.EAT_CAKE_SLICE);
-			pPlayer.getFoodData().eat(AS_TASTY_AS.getNutrition(), AS_TASTY_AS.getSaturationModifier());
+			pPlayer.getFoodData().eat(AS_TASTY_AS.nutrition(), AS_TASTY_AS.saturation());
 			int i = pState.getValue(BITES);
 			pLevel.gameEvent(pPlayer, GameEvent.EAT, pPos);
 

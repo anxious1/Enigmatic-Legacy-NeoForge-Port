@@ -5,10 +5,9 @@ import com.aizistral.enigmaticlegacy.client.Quote;
 
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.registries.IForgeRegistry;
-import net.minecraftforge.registries.ObjectHolder;
-import net.minecraftforge.registries.RegisterEvent;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.neoforged.neoforge.registries.ObjectHolder;
+import net.neoforged.neoforge.registries.RegisterEvent;
 
 public class EnigmaticSounds extends AbstractRegistry<SoundEvent> {
 	private static final EnigmaticSounds INSTANCE = new EnigmaticSounds();
@@ -44,7 +43,7 @@ public class EnigmaticSounds extends AbstractRegistry<SoundEvent> {
 	public static final SoundEvent PAN_CLANG_FR = null;
 
 	private EnigmaticSounds() {
-		super(ForgeRegistries.SOUND_EVENTS);
+		super(BuiltInRegistries.SOUND_EVENT);
 		this.register("misc.hhon");
 		this.register("misc.hhoff");
 		this.register("misc.shield_trigger");

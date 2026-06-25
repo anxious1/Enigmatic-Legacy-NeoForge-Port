@@ -9,7 +9,7 @@ import com.aizistral.enigmaticlegacy.EnigmaticLegacy;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraftforge.common.brewing.IBrewingRecipe;
+import net.neoforged.neoforge.common.brewing.IBrewingRecipe;
 
 public abstract class AbstractBrewingRecipe implements IBrewingRecipe {
 

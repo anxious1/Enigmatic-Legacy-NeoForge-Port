@@ -1,7 +1,7 @@
 package com.aizistral.enigmaticlegacy.helpers;
 
 import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.event.entity.player.PlayerXpEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerXpEvent;
 
 /**
  * A couple of methods for messing around with player's experience.
@@ -27,7 +27,7 @@ public class ExperienceHelper {
 		// TODO Post events again when we are ready to fully acknowledge their alterable nature
 
 		PlayerXpEvent.XpChange eventXP = new PlayerXpEvent.XpChange(player, amount);
-		//if (MinecraftForge.EVENT_BUS.post(eventXP))
+		//if (NeoForge.EVENT_BUS.post(eventXP))
 		//	return;
 
 		//System.out.println("Former: " + amount + ", new: " + eventXP.getAmount());
@@ -41,7 +41,7 @@ public class ExperienceHelper {
 			PlayerXpEvent.LevelChange eventLvl = new PlayerXpEvent.LevelChange(player, newLevel - oldLevel);
 			int remainder = experience - getExperienceForLevel(newLevel);
 
-			//if (MinecraftForge.EVENT_BUS.post(eventLvl))
+			//if (NeoForge.EVENT_BUS.post(eventLvl))
 			//	return;
 
 			newLevel = oldLevel + eventLvl.getLevels();

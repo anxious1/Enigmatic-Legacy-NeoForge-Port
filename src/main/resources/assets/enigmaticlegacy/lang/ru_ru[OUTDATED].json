@@ -4,6 +4,8 @@
 	"item.enigmaticlegacy.xp_scroll": "Свиток Безграничной Мудрости",
 	"item.enigmaticlegacy.enigmatic_amulet": "Загадочный амулет",
 	"item.enigmaticlegacy.magnet_ring": "Магнитное кольцо",
+	"gui.enigmaticlegacy.ring_storage_locked": "Недоступно на вашем уровне",
+	"gui.enigmaticlegacy.ender_chest_slot_unlock_level": "Доступно с уровня: %s",
 	"item.enigmaticlegacy.extradimensional_eye": "Око Измерений",
 	"item.enigmaticlegacy.recall_potion": "Зелье возврата",
 	"item.enigmaticlegacy.forbidden_axe": "Топор Палача",

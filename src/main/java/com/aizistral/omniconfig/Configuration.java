@@ -40,9 +40,9 @@ import com.electronwill.nightconfig.core.file.FileWatcher;
 import com.google.common.base.CharMatcher;
 import com.google.common.collect.ImmutableSet;
 
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.fml.DistExecutor;
-import net.minecraftforge.fml.loading.FMLPaths;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.fml.loading.FMLEnvironment;
+import net.neoforged.fml.loading.FMLPaths;
 
 /**
  * This class offers advanced configurations capabilities, allowing to provide
@@ -1763,7 +1763,9 @@ public class Configuration {
 
 	private void executeSided(Runnable run) {
 		if (this.sidedType.isSided()) {
-			DistExecutor.unsafeRunWhenOn(this.sidedType.getDist(), () -> { return run; });
+			if (FMLEnvironment.dist == this.sidedType.getDist()) {
+				run.run();
+			}
 		} else {
 			run.run();
 		}

@@ -21,7 +21,7 @@ import net.minecraft.world.item.crafting.CustomRecipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 public class HiddenRecipe extends CustomRecipe {
 	public static final SimpleCraftingRecipeSerializer<HiddenRecipe> SERIALIZER = new SimpleCraftingRecipeSerializer<>(HiddenRecipe::new);
@@ -134,7 +134,7 @@ public class HiddenRecipe extends CustomRecipe {
 	}
 
 	public static Entry<ItemStack[][], ItemStack> getRecipe(ResourceLocation output) {
-		return RECIPES.entrySet().stream().filter(entry -> ForgeRegistries.ITEMS.getKey(entry.getValue().getItem())
+		return RECIPES.entrySet().stream().filter(entry -> BuiltInRegistries.ITEM.getKey(entry.getValue().getItem())
 				.equals(output)).findFirst().orElse(EMPTY);
 	}
 

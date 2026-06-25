@@ -6,7 +6,7 @@ import com.aizistral.enigmaticlegacy.objects.TransientPlayerData;
 
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraftforge.network.NetworkEvent;
+import net.neoforged.neoforge.network.NetworkEvent;
 
 /**
  * Packet for toggling magnet rings effects.

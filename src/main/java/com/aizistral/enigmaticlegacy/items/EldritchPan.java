@@ -50,13 +50,13 @@ import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.common.ToolAction;
-import net.minecraftforge.common.ToolActions;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
+import net.neoforged.neoforge.common.ItemAbility;
+import net.neoforged.neoforge.common.ItemAbilities;
 import org.jetbrains.annotations.Nullable;
 
-public class EldritchPan extends TieredItem implements Vanishable, ICursed, ICreativeTabMember {
+public class EldritchPan extends TieredItem implements ICursed, ICreativeTabMember {
 	private static final UUID ARMOR_MODIFIER_UUID = UUID.fromString("2d5cac0e-598f-475b-97cb-c7ab4741d0f5");
 	private static final ItemStack UNSUSPECTING_DIAMOND_SWORD = new ItemStack(Items.DIAMOND_SWORD);
 	public static final Map<Player, Integer> HOLDING_DURATIONS = new WeakHashMap<>();
@@ -290,9 +290,9 @@ public class EldritchPan extends TieredItem implements Vanishable, ICursed, ICre
 	}
 
 	@Override
-	public boolean canPerformAction(ItemStack stack, ToolAction toolAction) {
+	public boolean canPerformAction(ItemStack stack, ItemAbility toolAction) {
 		// TODO: make it consume projectiles for hunger
-		return ToolActions.DEFAULT_SHIELD_ACTIONS.contains(toolAction);
+		return ItemAbilities.DEFAULT_SHIELD_ACTIONS.contains(toolAction);
 	}
 
 	private void writeKillCount(List<Component> tooltip, ItemStack pan) {

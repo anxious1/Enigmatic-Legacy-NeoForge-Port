@@ -16,12 +16,14 @@ import com.aizistral.enigmaticlegacy.registries.EnigmaticSounds;
 import com.google.common.collect.HashMultimap;
 import com.google.common.collect.Multimap;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.Entity;
@@ -33,11 +35,11 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.common.ForgeMod;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import top.theillusivec4.curios.api.CuriosApi;
 import top.theillusivec4.curios.api.SlotContext;
+import top.theillusivec4.curios.api.type.capability.ICurio.DropRule;
 
 public class EnigmaticEye extends ItemBaseCurio {
 	private static final ResourceLocation EYE_ADVANCEMENT = new ResourceLocation(EnigmaticLegacy.MODID, "book/relics/enigmatic_eye");
@@ -89,7 +91,12 @@ public class EnigmaticEye extends ItemBaseCurio {
 				ItemLoreHelper.addLocalizedString(list, "tooltip.enigmaticlegacy.void");
 				ItemLoreHelper.addLocalizedString(list, "tooltip.enigmaticlegacy.enigmaticEyeAwakened6");
 			}
+
+			ItemLoreHelper.addLocalizedString(list, "tooltip.enigmaticlegacy.void");
+			ItemLoreHelper.addLocalizedString(list, "tooltip.enigmaticlegacy.enigmaticEyeBoundWarning");
 		} else {
+			ItemLoreHelper.addLocalizedString(list, "tooltip.enigmaticlegacy.enigmaticEyeBoundWarning");
+			ItemLoreHelper.addLocalizedString(list, "tooltip.enigmaticlegacy.void");
 			ItemLoreHelper.addLocalizedString(list, "tooltip.enigmaticlegacy.holdShift");
 		}
 	}
@@ -111,6 +118,19 @@ public class EnigmaticEye extends ItemBaseCurio {
 	@Override
 	public boolean canEquip(SlotContext context, ItemStack stack) {
 		return super.canEquip(context, stack) && !this.isDormant(stack);
+	}
+
+	@Override
+	public boolean canUnequip(SlotContext context, ItemStack stack) {
+		if (context.entity() instanceof Player player && SuperpositionHandler.canUnequipBoundRelics(player))
+			return super.canUnequip(context, stack);
+		else
+			return false;
+	}
+
+	@Override
+	public boolean canEquipFromUse(SlotContext context, ItemStack stack) {
+		return false;
 	}
 
 	@Override
@@ -185,11 +205,23 @@ public class EnigmaticEye extends ItemBaseCurio {
 				CuriosApi.getCuriosHelper().addSlotModifier(attributes, "charm",
 						UUID.fromString("d020cd5d-c050-49e4-a0ea-ef27adf7e6d0"), 1, Operation.ADDITION);
 			}
-
-			attributes.put(ForgeMod.BLOCK_REACH.get(), new AttributeModifier(UUID.fromString("313fba36-cc58-4106-a42b-66b7fd420c5a"), "Reach Bonus", 3.0F, AttributeModifier.Operation.ADDITION));
 		}
 
 		return attributes;
+	}
+
+	@Override
+	public List<Component> getAttributesTooltip(List<Component> tooltips, ItemStack stack) {
+		tooltips.clear();
+		ItemLoreHelper.addLocalizedFormattedString(tooltips, "curios.modifiers.charm", ChatFormatting.GOLD);
+		ItemLoreHelper.addLocalizedString(tooltips, "tooltip.enigmaticlegacy.enigmaticEyeViewBonus");
+		ItemLoreHelper.addLocalizedString(tooltips, "tooltip.enigmaticlegacy.enigmaticEyeCharmSlot");
+		return tooltips;
+	}
+
+	@Override
+	public DropRule getDropRule(SlotContext slotContext, DamageSource source, int lootingLevel, boolean recentlyHit, ItemStack stack) {
+		return DropRule.ALWAYS_KEEP;
 	}
 
 }

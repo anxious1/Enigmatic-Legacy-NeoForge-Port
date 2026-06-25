@@ -10,12 +10,10 @@ import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
-import net.minecraftforge.common.loot.IGlobalLootModifier;
-import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
-import net.minecraftforge.registries.DeferredRegister;
-import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.registries.IForgeRegistry;
-import net.minecraftforge.registries.RegisterEvent;
+import net.neoforged.neoforge.common.loot.IGlobalLootModifier;
+import net.neoforged.neoforge.registries.DeferredRegister;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.neoforged.neoforge.registries.RegisterEvent;
 
 public abstract class AbstractRegistry<T> {
 	protected static final String MODID = EnigmaticLegacy.MODID;
@@ -23,12 +21,13 @@ public abstract class AbstractRegistry<T> {
 
 	protected AbstractRegistry(ResourceKey<Registry<T>> registry) {
 		this.register = DeferredRegister.create(registry, MODID);
-		this.register.register(FMLJavaModLoadingContext.get().getModEventBus());
-		FMLJavaModLoadingContext.get().getModEventBus().addListener(this::onRegisterEvent);
+		this.register.register(EnigmaticLegacy.getModEventBus());
+		EnigmaticLegacy.getModEventBus().addListener(this::onRegisterEvent);
 	}
 
-	protected AbstractRegistry(IForgeRegistry<T> registry) {
-		this(registry.getRegistryKey());
+	@SuppressWarnings("unchecked")
+	protected AbstractRegistry(Registry<T> registry) {
+		this((ResourceKey<Registry<T>>) registry.key());
 	}
 
 	protected void register(String name, Supplier<T> supplier) {

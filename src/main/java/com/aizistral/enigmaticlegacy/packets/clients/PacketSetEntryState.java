@@ -6,7 +6,7 @@ import com.aizistral.enigmaticlegacy.helpers.PatchouliHelper;
 
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.network.NetworkEvent;
+import net.neoforged.neoforge.network.NetworkEvent;
 
 public class PacketSetEntryState {
 	private boolean isRead;

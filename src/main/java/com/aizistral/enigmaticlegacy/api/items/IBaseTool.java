@@ -4,13 +4,12 @@ import java.util.Set;
 
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.common.ForgeHooks;
 
 public interface IBaseTool {
 	public float getEfficiency();
 
 	default boolean canHarvestBlock(BlockState blockIn, Player player) {
-		return ForgeHooks.isCorrectToolForDrops(blockIn, player);
+		return player.hasCorrectToolForDrops(blockIn);
 	}
 
 	/*default float getDestroySpeed(ItemStack stack, BlockState state) {

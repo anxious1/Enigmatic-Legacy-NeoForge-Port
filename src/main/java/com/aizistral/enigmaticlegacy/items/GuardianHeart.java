@@ -43,13 +43,12 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.Vanishable;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.network.PacketDistributor;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
+import net.neoforged.neoforge.network.PacketDistributor;
 
-public class GuardianHeart extends ItemBase implements ICursed, Vanishable {
+public class GuardianHeart extends ItemBase implements ICursed {
 	public static final List<Class<? extends LivingEntity>> excludedMobs = Lists.newArrayList(
 			AbstractPiglin.class, Guardian.class);
 	public static Omniconfig.IntParameter abilityRange;

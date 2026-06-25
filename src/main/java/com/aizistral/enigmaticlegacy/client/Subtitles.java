@@ -6,8 +6,8 @@ import java.util.Map.Entry;
 import java.util.Set;
 
 import net.minecraft.client.resources.language.I18n;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 
 public class Subtitles {
 	private static final String PLACEHOLDER_LINE = "PLACEHOLDER_LINE";

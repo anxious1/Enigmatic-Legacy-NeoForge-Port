@@ -2,6 +2,8 @@
 	"item.enigmaticlegacy.enigmatic_amulet": "Amuleto Enigmático",
 	"item.enigmaticlegacy.enigmatic_item": "Coração da Criação",
 	"item.enigmaticlegacy.magnet_ring": "Anel Magnético",
+	"gui.enigmaticlegacy.ring_storage_locked": "Indisponível no seu nível",
+	"gui.enigmaticlegacy.ender_chest_slot_unlock_level": "Disponível no nível: %s",
 	"item.enigmaticlegacy.extradimensional_eye": "Olho Extradimensional",
 	"item.enigmaticlegacy.recall_potion": "Poção de Recolhimento",
 	"item.enigmaticlegacy.forbidden_axe": "Machado do Executor",

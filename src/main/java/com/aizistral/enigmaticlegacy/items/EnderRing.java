@@ -21,8 +21,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 
 public class EnderRing extends ItemBaseCurio {
 	public static Omniconfig.BooleanParameter inventoryButtonEnabled;
@@ -109,8 +109,8 @@ public class EnderRing extends ItemBaseCurio {
 	 * playerServ.connection.sendPacket(new SOpenWindowPacket(container.windowId,
 	 * container.getType(), Component.translatable("container.enderchest")));
 	 * container.addListener(playerServ); playerServ.openContainer = container;
-	 * net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(new
-	 * net.minecraftforge.event.entity.player.PlayerContainerEvent.Open(playerServ,
+	 * net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new
+	 * net.neoforged.neoforge.event.entity.player.PlayerContainerEvent.Open(playerServ,
 	 * playerServ.openContainer));
 	 *
 	 * }

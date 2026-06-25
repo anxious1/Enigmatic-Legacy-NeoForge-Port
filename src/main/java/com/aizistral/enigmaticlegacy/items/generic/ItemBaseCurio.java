@@ -14,7 +14,6 @@ import net.minecraft.world.item.Equipable;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
-import net.minecraft.world.item.Vanishable;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
@@ -23,7 +22,7 @@ import top.theillusivec4.curios.api.SlotContext;
 import top.theillusivec4.curios.api.type.capability.ICurio.DropRule;
 import top.theillusivec4.curios.api.type.capability.ICurioItem;
 
-public abstract class ItemBaseCurio extends ItemBase implements ICurioItem, IBindable, Vanishable {
+public abstract class ItemBaseCurio extends ItemBase implements ICurioItem, IBindable {
 
 	public ItemBaseCurio() {
 		this(getDefaultProperties());

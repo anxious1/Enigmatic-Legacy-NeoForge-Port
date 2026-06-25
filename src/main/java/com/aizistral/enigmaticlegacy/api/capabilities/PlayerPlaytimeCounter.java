@@ -1,30 +1,31 @@
 package com.aizistral.enigmaticlegacy.api.capabilities;
 
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
-
 import com.aizistral.enigmaticlegacy.EnigmaticLegacy;
 
-import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.common.capabilities.ICapabilityProvider;
-import net.minecraftforge.common.capabilities.ICapabilitySerializable;
-import net.minecraftforge.common.util.LazyOptional;
+
+import java.util.Map;
+import java.util.WeakHashMap;
 
 public class PlayerPlaytimeCounter implements IPlaytimeCounter {
-	public static final ResourceLocation TIME_WITH_CURSES_STAT = new ResourceLocation(EnigmaticLegacy.MODID, "play_time_with_seven_curses");
-	public static final ResourceLocation TIME_WITHOUT_CURSES_STAT = new ResourceLocation(EnigmaticLegacy.MODID, "play_time_without_seven_curses");
+	public static final ResourceLocation TIME_WITH_CURSES_STAT = ResourceLocation.fromNamespaceAndPath(EnigmaticLegacy.MODID, "play_time_with_seven_curses");
+	public static final ResourceLocation TIME_WITHOUT_CURSES_STAT = ResourceLocation.fromNamespaceAndPath(EnigmaticLegacy.MODID, "play_time_without_seven_curses");
+	private static final Map<Player, IPlaytimeCounter> COUNTERS = new WeakHashMap<>();
 
 	private final Player player;
 	private long timeWithCurses, timeWithoutCurses;
 
 	public PlayerPlaytimeCounter(Player player) {
 		this.player = player;
+	}
+
+	public static IPlaytimeCounter get(Player player) {
+		return player == null ? IPlaytimeCounter.DEFAULT : COUNTERS.computeIfAbsent(player, PlayerPlaytimeCounter::new);
 	}
 
 	@Override
@@ -78,7 +79,7 @@ public class PlayerPlaytimeCounter implements IPlaytimeCounter {
 	}
 
 	@Override
-	public CompoundTag serializeNBT() {
+	public CompoundTag serializeNBT(HolderLookup.Provider provider) {
 		var tag = new CompoundTag();
 		tag.putLong("timeWithCurses", this.timeWithCurses);
 		tag.putLong("timeWithoutCurses", this.timeWithoutCurses);
@@ -86,36 +87,9 @@ public class PlayerPlaytimeCounter implements IPlaytimeCounter {
 	}
 
 	@Override
-	public void deserializeNBT(CompoundTag tag) {
+	public void deserializeNBT(HolderLookup.Provider provider, CompoundTag tag) {
 		this.timeWithCurses = tag.getLong("timeWithCurses");
 		this.timeWithoutCurses = tag.getLong("timeWithoutCurses");
-	}
-
-	public static class Provider implements ICapabilitySerializable<CompoundTag> {
-		private final LazyOptional<IPlaytimeCounter> counter;
-
-		public Provider(Player player) {
-			this(new PlayerPlaytimeCounter(player));
-		}
-
-		public Provider(IPlaytimeCounter counter) {
-			this.counter = LazyOptional.of(() -> counter);
-		}
-
-		@Override
-		public <T> @NotNull LazyOptional<T> getCapability(@NotNull Capability<T> capability, @Nullable Direction side) {
-			return EnigmaticCapabilities.PLAYTIME_COUNTER.orEmpty(capability, this.counter);
-		}
-
-		@Override
-		public CompoundTag serializeNBT() {
-			return this.counter.map(IPlaytimeCounter::serializeNBT).orElseGet(CompoundTag::new);
-		}
-
-		@Override
-		public void deserializeNBT(CompoundTag nbt) {
-			this.counter.ifPresent(counter -> counter.deserializeNBT(nbt));
-		}
 	}
 
 }

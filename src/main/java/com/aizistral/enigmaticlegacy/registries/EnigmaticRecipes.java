@@ -15,11 +15,11 @@ import com.mojang.serialization.Codec;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.ShapelessRecipe;
 import net.minecraft.world.item.crafting.ShapelessRecipe.Serializer;
-import net.minecraftforge.common.crafting.CraftingHelper;
-import net.minecraftforge.common.loot.IGlobalLootModifier;
-import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.registries.ObjectHolder;
-import net.minecraftforge.registries.RegisterEvent;
+import net.neoforged.neoforge.common.crafting.CraftingHelper;
+import net.neoforged.neoforge.common.loot.IGlobalLootModifier;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.neoforged.neoforge.registries.ObjectHolder;
+import net.neoforged.neoforge.registries.RegisterEvent;
 
 public class EnigmaticRecipes extends AbstractRegistry<RecipeSerializer<?>> {
 	private static final EnigmaticRecipes INSTANCE = new EnigmaticRecipes();
@@ -49,7 +49,7 @@ public class EnigmaticRecipes extends AbstractRegistry<RecipeSerializer<?>> {
 	public static final RecipeSerializer<BlessedShapedRecipe> BLESSED_SHAPED = null;
 
 	private EnigmaticRecipes() {
-		super(ForgeRegistries.RECIPE_SERIALIZERS);
+		super(BuiltInRegistries.RECIPE_SERIALIZER);
 		this.register("mending_mixture_repair", () -> MendingMixtureRepairRecipe.SERIALIZER);
 		this.register("enchantment_transposing", () -> EnchantmentTransposingRecipe.SERIALIZER);
 		this.register("void_stone_combine", () -> OblivionStoneCombineRecipe.SERIALIZER);

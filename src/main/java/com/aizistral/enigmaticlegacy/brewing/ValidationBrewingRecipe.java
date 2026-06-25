@@ -1,7 +1,7 @@
 package com.aizistral.enigmaticlegacy.brewing;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraftforge.common.brewing.IBrewingRecipe;
+import net.neoforged.neoforge.common.brewing.IBrewingRecipe;
 
 /**
  * Stub brewing recipe used to validate some potions as valid inputs

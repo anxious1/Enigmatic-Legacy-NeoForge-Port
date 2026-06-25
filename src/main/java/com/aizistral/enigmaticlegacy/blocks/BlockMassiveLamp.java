@@ -20,7 +20,7 @@ import net.minecraft.world.level.storage.loot.LootParams;
 public class BlockMassiveLamp extends Block {
 
 	public BlockMassiveLamp() {
-		super(BlockBehaviour.Properties.copy(Blocks.LANTERN).sound(SoundType.GLASS).noOcclusion());
+		super(BlockBehaviour.Properties.ofFullCopy(Blocks.LANTERN).sound(SoundType.GLASS).noOcclusion());
 	}
 
 	@Override

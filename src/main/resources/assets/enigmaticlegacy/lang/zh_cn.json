@@ -2,6 +2,8 @@
     "item.enigmaticlegacy.enigmatic_amulet": "神秘护身符",
     "item.enigmaticlegacy.enigmatic_item": "创造之心",
     "item.enigmaticlegacy.magnet_ring": "磁力之戒",
+    "gui.enigmaticlegacy.ring_storage_locked": "当前等级不可用",
+    "gui.enigmaticlegacy.ender_chest_slot_unlock_level": "可用等级：%s",
     "item.enigmaticlegacy.extradimensional_eye": "超维之眼",
     "item.enigmaticlegacy.recall_potion": "召回药水",
     "item.enigmaticlegacy.forbidden_axe": "行刑者之斧",

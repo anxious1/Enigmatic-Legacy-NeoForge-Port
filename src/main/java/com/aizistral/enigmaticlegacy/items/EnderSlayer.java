@@ -27,9 +27,9 @@ import net.minecraft.world.entity.monster.Endermite;
 import net.minecraft.world.entity.monster.Shulker;
 import net.minecraft.world.item.*;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 public class EnderSlayer extends SwordItem implements ICursed, ICreativeTabMember {
 	public static final List<ResourceLocation> endDwellers = new ArrayList<>();
@@ -79,7 +79,7 @@ public class EnderSlayer extends SwordItem implements ICursed, ICreativeTabMembe
 		if (entity instanceof EnderMan || entity instanceof EnderDragon || entity instanceof Shulker || entity instanceof Endermite)
 			return true;
 		else
-			return endDwellers.stream().anyMatch(ForgeRegistries.ENTITY_TYPES.getKey(entity.getType())::equals);
+			return endDwellers.stream().anyMatch(BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType())::equals);
 	}
 
 	@Override

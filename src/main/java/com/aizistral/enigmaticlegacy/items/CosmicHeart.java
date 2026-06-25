@@ -16,12 +16,11 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.Vanishable;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 
-public class CosmicHeart extends ItemBase implements Vanishable {
+public class CosmicHeart extends ItemBase {
 	public static BiConsumer<ItemStack, Player> blessableHandler = (stack, player) -> {};
 	public static BiConsumer<ItemStack, List<Component>> tooltipHandler = (stack, tooltip) -> {};
 

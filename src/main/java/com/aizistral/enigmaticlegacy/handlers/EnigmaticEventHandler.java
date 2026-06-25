@@ -39,7 +39,6 @@ import com.aizistral.enigmaticlegacy.api.quack.IProperShieldUser;
 import com.aizistral.enigmaticlegacy.client.Quote;
 import com.aizistral.enigmaticlegacy.config.OmniconfigHandler;
 import com.aizistral.enigmaticlegacy.effects.MoltenHeartEffect;
-import com.aizistral.enigmaticlegacy.enchantments.CeaselessEnchantment;
 import com.aizistral.enigmaticlegacy.entities.PermanentItemEntity;
 import com.aizistral.enigmaticlegacy.gui.EnderChestInventoryButton;
 import com.aizistral.enigmaticlegacy.gui.GUIUtils;
@@ -47,9 +46,13 @@ import com.aizistral.enigmaticlegacy.gui.PermadeathScreen;
 import com.aizistral.enigmaticlegacy.gui.ToggleMagnetEffectsButton;
 import com.aizistral.enigmaticlegacy.helpers.BlueSkiesHelper;
 import com.aizistral.enigmaticlegacy.helpers.EnigmaticEnchantmentHelper;
+import com.aizistral.enigmaticlegacy.helpers.CuriosGuiHelper;
+import com.aizistral.enigmaticlegacy.helpers.EnderChestProgressionHelper;
 import com.aizistral.enigmaticlegacy.helpers.ItemLoreHelper;
 import com.aizistral.enigmaticlegacy.helpers.ItemNBTHelper;
+import com.aizistral.enigmaticlegacy.helpers.MaledictomDifficultyCompat;
 import com.aizistral.enigmaticlegacy.helpers.PotionHelper;
+import com.aizistral.enigmaticlegacy.helpers.RingStorageHelper;
 import com.aizistral.enigmaticlegacy.items.EnigmaticAmulet.AmuletColor;
 import com.aizistral.enigmaticlegacy.items.generic.ItemSpellstoneCurio;
 import com.aizistral.enigmaticlegacy.mixin.AccessorAbstractArrowEntity;
@@ -68,6 +71,7 @@ import com.aizistral.enigmaticlegacy.packets.clients.PacketPermadeath;
 import com.aizistral.enigmaticlegacy.packets.clients.PacketPortalParticles;
 import com.aizistral.enigmaticlegacy.packets.clients.PacketRecallParticles;
 import com.aizistral.enigmaticlegacy.packets.clients.PacketSetEntryState;
+import com.aizistral.enigmaticlegacy.packets.clients.PacketSyncCursedRingEnderChest;
 import com.aizistral.enigmaticlegacy.packets.clients.PacketSlotUnlocked;
 import com.aizistral.enigmaticlegacy.packets.clients.PacketSyncPlayTime;
 import com.aizistral.enigmaticlegacy.packets.clients.PacketWitherParticles;
@@ -138,6 +142,7 @@ import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.Tuple;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -225,61 +230,60 @@ import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.client.event.RenderGuiOverlayEvent;
-import net.minecraftforge.client.event.RenderNameTagEvent;
-import net.minecraftforge.client.event.RenderTooltipEvent;
-import net.minecraftforge.client.event.ScreenEvent;
-import net.minecraftforge.client.event.ViewportEvent.RenderFog;
-import net.minecraftforge.client.gui.overlay.ForgeGui;
-import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
-import net.minecraftforge.common.ForgeMod;
-import net.minecraftforge.common.capabilities.ICapabilitySerializable;
-import net.minecraftforge.event.AnvilUpdateEvent;
-import net.minecraftforge.event.AttachCapabilitiesEvent;
-import net.minecraftforge.event.LootTableLoadEvent;
-import net.minecraftforge.event.RegisterCommandsEvent;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.TickEvent.Phase;
-import net.minecraftforge.event.enchanting.EnchantmentLevelSetEvent;
-import net.minecraftforge.event.entity.EntityJoinLevelEvent;
-import net.minecraftforge.event.entity.EntityTeleportEvent;
-import net.minecraftforge.event.entity.ProjectileImpactEvent;
-import net.minecraftforge.event.entity.living.LivingAttackEvent;
-import net.minecraftforge.event.entity.living.LivingChangeTargetEvent;
-import net.minecraftforge.event.entity.living.LivingDamageEvent;
-import net.minecraftforge.event.entity.living.LivingDeathEvent;
-import net.minecraftforge.event.entity.living.LivingDropsEvent;
-import net.minecraftforge.event.entity.living.LivingEntityUseItemEvent;
-import net.minecraftforge.event.entity.living.LivingEvent.LivingTickEvent;
-import net.minecraftforge.event.entity.living.LivingExperienceDropEvent;
-import net.minecraftforge.event.entity.living.LivingGetProjectileEvent;
-import net.minecraftforge.event.entity.living.LivingHealEvent;
-import net.minecraftforge.event.entity.living.LivingHurtEvent;
-import net.minecraftforge.event.entity.living.LivingKnockBackEvent;
-import net.minecraftforge.event.entity.living.LootingLevelEvent;
-import net.minecraftforge.event.entity.living.MobEffectEvent;
-import net.minecraftforge.event.entity.living.MobSpawnEvent;
-import net.minecraftforge.event.entity.player.AdvancementEvent;
-import net.minecraftforge.event.entity.player.AttackEntityEvent;
-import net.minecraftforge.event.entity.player.ItemTooltipEvent;
-import net.minecraftforge.event.entity.player.PlayerEvent;
-import net.minecraftforge.event.entity.player.PlayerEvent.PlayerChangedDimensionEvent;
-import net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent;
-import net.minecraftforge.event.entity.player.PlayerEvent.PlayerRespawnEvent;
-import net.minecraftforge.event.entity.player.PlayerInteractEvent;
-import net.minecraftforge.event.furnace.FurnaceFuelBurnTimeEvent;
-import net.minecraftforge.event.server.ServerStartedEvent;
-import net.minecraftforge.eventbus.api.Event.Result;
-import net.minecraftforge.eventbus.api.EventPriority;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.network.PacketDistributor;
-import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.server.ServerLifecycleHooks;
-import net.minecraftforge.server.command.EnumArgument;
-import top.theillusivec4.caelus.api.RenderCapeEvent;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
+import net.neoforged.neoforge.client.event.RenderGuiOverlayEvent;
+import net.neoforged.neoforge.client.event.RenderNameTagEvent;
+import net.neoforged.neoforge.client.event.RenderTooltipEvent;
+import net.neoforged.neoforge.client.event.ScreenEvent;
+import net.neoforged.neoforge.client.event.ViewportEvent.RenderFog;
+import net.neoforged.neoforge.client.gui.overlay.ForgeGui;
+import net.neoforged.neoforge.client.gui.overlay.VanillaGuiOverlay;
+import net.neoforged.neoforge.common.ForgeMod;
+import net.neoforged.neoforge.common.capabilities.ICapabilitySerializable;
+import net.neoforged.neoforge.event.AnvilUpdateEvent;
+import net.neoforged.neoforge.event.AttachCapabilitiesEvent;
+import net.neoforged.neoforge.event.LootTableLoadEvent;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.event.enchanting.EnchantmentLevelSetEvent;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.neoforged.neoforge.event.entity.EntityTeleportEvent;
+import net.neoforged.neoforge.event.entity.ProjectileImpactEvent;
+import net.neoforged.neoforge.event.entity.living.LivingAttackEvent;
+import net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
+import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
+import net.neoforged.neoforge.event.entity.living.LivingEvent.LivingTickEvent;
+import net.neoforged.neoforge.event.entity.living.LivingExperienceDropEvent;
+import net.neoforged.neoforge.event.entity.living.LivingGetProjectileEvent;
+import net.neoforged.neoforge.event.entity.living.LivingHealEvent;
+import net.neoforged.neoforge.event.entity.living.LivingHurtEvent;
+import net.neoforged.neoforge.event.entity.living.LivingKnockBackEvent;
+import net.neoforged.neoforge.event.entity.living.LootingLevelEvent;
+import net.neoforged.neoforge.event.entity.living.MobEffectEvent;
+import net.neoforged.neoforge.event.entity.living.MobSpawnEvent;
+import net.neoforged.neoforge.event.entity.player.AdvancementEvent;
+import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
+import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerChangedDimensionEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerRespawnEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.event.furnace.FurnaceFuelBurnTimeEvent;
+import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import net.neoforged.bus.api.Event.Result;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.network.PacketDistributor;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.neoforged.neoforge.server.ServerLifecycleHooks;
+import net.neoforged.neoforge.server.command.EnumArgument;
+import com.illusivesoulworks.caelus.api.RenderCapeEvent;
 import top.theillusivec4.curios.api.event.DropRulesEvent;
 import top.theillusivec4.curios.api.type.capability.ICurio.DropRule;
 import top.theillusivec4.curios.client.gui.CuriosScreen;
@@ -296,9 +300,12 @@ public class EnigmaticEventHandler {
 	private static final String NBT_KEY_PATCHOULIFORCE = "enigmaticlegacy.patchouliforce";
 	private static final String NBT_KEY_ENIGMATICGIFT = "enigmaticlegacy.firstjoin";
 	private static final String NBT_KEY_CURSEDGIFT = "enigmaticlegacy.cursedgift";
+	private static final String NBT_KEY_CURSEDGIFT_PENDING = "enigmaticlegacy.cursedgift_pending";
 	private static final String NBT_KEY_ENABLESPELLSTONE = "enigmaticlegacy.spellstones_enabled";
 	private static final String NBT_KEY_ENABLERING = "enigmaticlegacy.rings_enabled";
 	private static final String NBT_KEY_ENABLESCROLL = "enigmaticlegacy.scrolls_enabled";
+	private static final String NBT_KEY_SOUL_RECALL_VOID_PROTECTION_UNTIL = "enigmaticlegacy.soulRecallVoidProtectionUntil";
+	private static final ResourceLocation INTRO_MINI_DIMENSION = new ResourceLocation("intro", "mini_dim");
 
 	public static final ResourceLocation FIREBAR_LOCATION = new ResourceLocation(EnigmaticLegacy.MODID, "textures/gui/firebar.png");
 	public static final ResourceLocation ICONS_LOCATION = new ResourceLocation(EnigmaticLegacy.MODID, "textures/gui/generic_icons.png");
@@ -326,21 +333,13 @@ public class EnigmaticEventHandler {
 		if (weapon.getItem() instanceof CrossbowItem && weapon.getEnchantmentLevel(EnigmaticEnchantments.CEASELESS) > 0) {
 			ItemStack arrows = event.getProjectileItemStack();
 
-			if (arrows.isEmpty() && CeaselessEnchantment.allowNoArrow.getValue()) {
+			if (arrows.isEmpty() && false) {
 				event.setProjectileItemStack(new ItemStack(Items.ARROW, 64));
 			} else if (arrows.getItem() instanceof ArrowItem) {
 				ItemStack arrowsCopy = arrows.copy();
 				arrowsCopy.setCount(64);
 				event.setProjectileItemStack(arrowsCopy);
 			}
-		}
-	}
-
-	@SubscribeEvent
-	public void onAttachCapabilities(AttachCapabilitiesEvent<Entity> event) {
-		if (event.getObject() instanceof Player player) {
-			event.addCapability(EnigmaticCapabilities.ID_PLAYTIME_COUNTER,
-					new PlayerPlaytimeCounter.Provider(player));
 		}
 	}
 
@@ -408,7 +407,7 @@ public class EnigmaticEventHandler {
 		ItemStack stack = event.getItemStack();
 
 		if (stack != null && !stack.isEmpty()) { // cause I don't trust you Forge
-			if (ForgeRegistries.ITEMS.getKey(stack.getItem()).getNamespace().equals(EnigmaticLegacy.MODID)) {
+			if (BuiltInRegistries.ITEM.getKey(stack.getItem()).getNamespace().equals(EnigmaticLegacy.MODID)) {
 				int background = GUIUtils.DEFAULT_BACKGROUND_COLOR;
 				int borderStart = GUIUtils.DEFAULT_BORDER_COLOR_START;
 				int borderEnd = GUIUtils.DEFAULT_BORDER_COLOR_END;
@@ -487,6 +486,12 @@ public class EnigmaticEventHandler {
 
 		event.getDispatcher().register(builder);
 
+		builder = Commands.literal("backring").requires((source) -> source.hasPermission(2))
+				.then(Commands.argument("player", EntityArgument.player())
+						.executes(EnigmaticEventHandler::handleBackRing));
+
+		event.getDispatcher().register(builder);
+
 		LiteralArgumentBuilder<CommandSourceStack> admin = Commands.literal("admin").requires(source -> source.hasPermission(2));
 
 		admin.then(Commands.literal("mudak")
@@ -553,6 +558,22 @@ public class EnigmaticEventHandler {
 
 		source.sendSuccess(() -> msg.withStyle(ChatFormatting.GREEN), false);
 		return 1;
+	}
+
+	private static int handleBackRing(CommandContext<CommandSourceStack> source) throws CommandSyntaxException {
+		ServerPlayer target = EntityArgument.getPlayer(source, "player");
+		int recoveredStacks = RingStorageHelper.recoverStorage(target);
+
+		if (recoveredStacks > 0) {
+			MutableComponent reply = Component.literal("Recovered " + recoveredStacks + " stack(s) from old ring storage for "
+					+ target.getGameProfile().getName() + ".");
+			source.getSource().sendSuccess(() -> reply.withStyle(ChatFormatting.GREEN), true);
+		} else {
+			MutableComponent reply = Component.literal("Old ring storage for " + target.getGameProfile().getName() + " is empty.");
+			source.getSource().sendFailure(reply);
+		}
+
+		return recoveredStacks;
 	}
 
 	private static int removeShardsForPlayer(CommandSourceStack source, ServerPlayer target, int radius) throws CommandSyntaxException {
@@ -709,6 +730,29 @@ public class EnigmaticEventHandler {
 	}
 
 	@SubscribeEvent
+	public void onEnderChestRightClick(PlayerInteractEvent.RightClickBlock event) {
+		if (event.getHand() != InteractionHand.MAIN_HAND
+				|| !(event.getEntity() instanceof ServerPlayer player) || player.isSpectator()) {
+			return;
+		}
+
+		if (!event.getLevel().getBlockState(event.getPos()).is(Blocks.ENDER_CHEST)
+				|| !MaledictomDifficultyCompat.isSeparateRingStorageEnabled(player)) {
+			return;
+		}
+
+		BlockPos abovePos = event.getPos().above();
+
+		if (event.getLevel().getBlockState(abovePos).isRedstoneConductor(event.getLevel(), abovePos)) {
+			return;
+		}
+
+		EnderChestProgressionHelper.openProgressionEnderChest(player);
+		event.setCancellationResult(InteractionResult.SUCCESS);
+		event.setCanceled(true);
+	}
+
+	@SubscribeEvent
 	public void onApplyPotion(MobEffectEvent.Applicable event) {
 		if (event.getEntity() instanceof Player) {
 			Player player = (Player) event.getEntity();
@@ -717,7 +761,7 @@ public class EnigmaticEventHandler {
 			if (isApplyingNightVision)
 				return;
 
-			if (ForgeRegistries.MOB_EFFECTS.getKey(effect.getEffect()).equals(new ResourceLocation("mana-and-artifice", "chrono-exhaustion")))
+			if (BuiltInRegistries.MOB_EFFECT.getKey(effect.getEffect()).equals(new ResourceLocation("mana-and-artifice", "chrono-exhaustion")))
 				return;
 
 			if (SuperpositionHandler.hasCurio(player, EnigmaticItems.VOID_PEARL)) {
@@ -917,7 +961,7 @@ public class EnigmaticEventHandler {
 			EnigmaticLegacy.packetInstance.send(PacketDistributor.SERVER.noArg(), new PacketEnchantingGUI());
 		}
 
-		if (screen instanceof InventoryScreen || screen instanceof CreativeModeInventoryScreen || screen instanceof CuriosScreen) {
+		if (screen instanceof InventoryScreen || screen instanceof CreativeModeInventoryScreen || screen instanceof CuriosScreen || CuriosGuiHelper.isCuriosScreen(screen)) {
 			AbstractContainerScreen<?> gui = (AbstractContainerScreen<?>) screen;
 			boolean isCreative = screen instanceof CreativeModeInventoryScreen;
 
@@ -978,8 +1022,8 @@ public class EnigmaticEventHandler {
 
 	@SubscribeEvent
 	@OnlyIn(Dist.CLIENT)
-	public void onEntityTick(TickEvent.ClientTickEvent event) {
-		if (event.phase == Phase.END) {
+	public void onEntityTick(ClientTickEvent.Post event) {
+		{
 			try {
 				Player player = Minecraft.getInstance().player;
 
@@ -1163,6 +1207,10 @@ public class EnigmaticEventHandler {
 			} else if (event.getEntity().level().dimension() == Level.END) {
 				Quote.TORTURED_ROCKS.playOnceIfUnlocked(player, 240);
 			}
+
+			if (this.isIntroMiniDimension(event.getFrom())) {
+				this.tryEquipPendingCursedRing(player);
+			}
 		}
 	}
 
@@ -1237,6 +1285,10 @@ public class EnigmaticEventHandler {
 				if (player.tickCount % 100 == 0) {
 					this.syncPlayTime(player);
 				}
+
+				if (EnigmaticItems.SOUL_CRYSTAL.getLostCrystals(player) > 0 && player.tickCount % 20 == 0) {
+					EnigmaticItems.SOUL_CRYSTAL.updatePlayerSoulMap(player);
+				}
 			} else {
 				if (scheduledCubeRevive > 0 && !(Minecraft.getInstance().screen instanceof ReceivingLevelScreen)) {
 					scheduledCubeRevive--;
@@ -1285,7 +1337,8 @@ public class EnigmaticEventHandler {
 					}
 				}
 
-			if (player.isOnFire() && SuperpositionHandler.hasCurio(player, EnigmaticItems.CURSED_RING)) {
+			if (player.isOnFire() && SuperpositionHandler.hasCurio(player, EnigmaticItems.CURSED_RING)
+					&& MaledictomDifficultyCompat.isCursedRingEternalFireEnabled(player)) {
 				player.setRemainingFireTicks(player.getRemainingFireTicks()+2);
 			}
 
@@ -1529,7 +1582,7 @@ public class EnigmaticEventHandler {
 			ItemStack weapon = attacker.getMainHandItem();
 
 			if (weapon.is(EnigmaticItems.ELDRITCH_PAN)) {
-				ResourceLocation killedType = ForgeRegistries.ENTITY_TYPES.getKey(event.getEntity().getType());
+				ResourceLocation killedType = BuiltInRegistries.ENTITY_TYPE.getKey(event.getEntity().getType());
 
 				if (EldritchPan.addKillIfNotPresent(weapon, killedType)) {
 					attacker.sendSystemMessage(Component.translatable("message.enigmaticlegacy.eldritch_pan_buff")
@@ -1587,7 +1640,9 @@ public class EnigmaticEventHandler {
 
 					if (confirmLavaPool) {
 						event.addOverride(stack -> stack != null && (stack.is(EnigmaticItems.CURSED_RING) || stack.is(EnigmaticItems.DESOLATION_RING)), DropRule.DESTROY);
-						EnigmaticItems.SOUL_CRYSTAL.setLostCrystals(player, EnigmaticItems.SOUL_CRYSTAL.getLostCrystals(player)+1);
+						if (SuperpositionHandler.canDropSoulCrystal(player, true)) {
+							EnigmaticItems.SOUL_CRYSTAL.setLostCrystals(player, EnigmaticItems.SOUL_CRYSTAL.getLostCrystals(player)+1);
+						}
 						SuperpositionHandler.destroyCurio(player, EnigmaticItems.CURSED_RING);
 						SuperpositionHandler.destroyCurio(player, EnigmaticItems.DESOLATION_RING);
 
@@ -1845,6 +1900,13 @@ public class EnigmaticEventHandler {
 	public void onEntityAttacked(LivingAttackEvent event) {
 		if (event.getEntity().level().isClientSide)
 			return;
+
+		if (event.getEntity() instanceof ServerPlayer player && this.hasSoulRecallVoidProtection(player)
+				&& event.getSource().is(DamageTypes.FELL_OUT_OF_WORLD)) {
+			this.rescueSoulRecallVictim(player);
+			event.setCanceled(true);
+			return;
+		}
 
 		/*
 		 * Handler for immunities and projectile deflection.
@@ -2166,6 +2228,13 @@ public class EnigmaticEventHandler {
 
 	@SubscribeEvent
 	public void onEntityHurt(LivingHurtEvent event) {
+		if (event.getEntity() instanceof ServerPlayer player && this.hasSoulRecallVoidProtection(player)
+				&& event.getSource().is(DamageTypes.FELL_OUT_OF_WORLD)) {
+			this.rescueSoulRecallVictim(player);
+			event.setCanceled(true);
+			return;
+		}
+
 		if (event.getAmount() >= Float.MAX_VALUE)
 			return;
 
@@ -2197,11 +2266,11 @@ public class EnigmaticEventHandler {
 				int wrathLevel = 0;
 
 				if ((torrentLevel = mainhandStack.getEnchantmentLevel(EnigmaticEnchantments.TORRENT)) > 0) {
-					event.setAmount(event.getAmount() + EnigmaticEnchantments.TORRENT.bonusDamageByCreature(attacker, event.getEntity(), torrentLevel));
+					event.setAmount(event.getAmount() + EnigmaticEnchantments.torrentBonusDamageByCreature(torrentLevel));
 				}
 
 				if ((wrathLevel = mainhandStack.getEnchantmentLevel(EnigmaticEnchantments.WRATH)) > 0) {
-					event.setAmount(event.getAmount() + EnigmaticEnchantments.WRATH.bonusDamageByCreature(attacker, event.getEntity(), wrathLevel));
+					event.setAmount(event.getAmount() + EnigmaticEnchantments.wrathBonusDamageByCreature(wrathLevel));
 				}
 			}
 		}
@@ -2291,7 +2360,7 @@ public class EnigmaticEventHandler {
 
 				int slayerLevel = 0;
 				if ((slayerLevel = mainhandStack.getEnchantmentLevel(EnigmaticEnchantments.SLAYER)) > 0) {
-					event.setAmount(event.getAmount() + EnigmaticEnchantments.SLAYER.bonusDamageByCreature(player, event.getEntity(), slayerLevel));
+					event.setAmount(event.getAmount() + EnigmaticEnchantments.slayerBonusDamageByCreature(slayerLevel));
 
 					if (event.getEntity() instanceof Monster) {
 						int i = 20 + player.getRandom().nextInt(10 * slayerLevel);
@@ -2370,7 +2439,8 @@ public class EnigmaticEventHandler {
 			 * Handler for doubling damage on bearers of Ring of the Seven Curses.
 			 */
 
-			if (SuperpositionHandler.hasCurio(player, EnigmaticItems.CURSED_RING)) {
+			if (SuperpositionHandler.hasCurio(player, EnigmaticItems.CURSED_RING)
+					&& MaledictomDifficultyCompat.isCursedRingDoubleDamageEnabled(player)) {
 				event.setAmount(event.getAmount()*CursedRing.painMultiplier.getValue().asModifier());
 			}
 
@@ -2418,25 +2488,6 @@ public class EnigmaticEventHandler {
 					}
 				}
 
-				/*
-				 * Handler for damage debuff of Ring of the Seven Curses.
-				 */
-
-				if (SuperpositionHandler.isTheCursedOne(player)) {
-					boolean bypass = false;
-
-					if (event.getSource().getDirectEntity() == player)
-						if (player.getMainHandItem().getItem() == EnigmaticItems.THE_TWIST
-								|| player.getMainHandItem().getItem() == EnigmaticItems.THE_INFINITUM
-								|| player.getMainHandItem().getItem() == EnigmaticItems.ELDRITCH_PAN) {
-							// Don't do worthiness check since event is gonna be canceled for non-worthy already
-							bypass = true;
-						}
-
-					if (!bypass) {
-						event.setAmount(event.getAmount() * CursedRing.monsterDamageDebuff.getValue().asModifierInverted());
-					}
-				}
 			}
 		}
 
@@ -2505,9 +2556,23 @@ public class EnigmaticEventHandler {
 			}
 
 			for (int i = 0; i < sorrowLevel; i++) {
-				EnigmaticEnchantments.SORROW.maybeApplyDebuff(player, event.getAmount());
+				// TODO 1.21.1: port Sorrow curse effect.
 			}
 		}
+	}
+
+	private boolean hasSoulRecallVoidProtection(ServerPlayer player) {
+		return SuperpositionHandler.getPersistentInteger(player, NBT_KEY_SOUL_RECALL_VOID_PROTECTION_UNTIL, -1) >= player.tickCount;
+	}
+
+	private void rescueSoulRecallVictim(ServerPlayer player) {
+		int safeY = player.level().getMinBuildHeight() + 8;
+
+		if (player.getY() < safeY) {
+			player.teleportTo(player.getX(), safeY, player.getZ());
+		}
+
+		player.fallDistance = 0;
 	}
 
 	@SubscribeEvent
@@ -3226,6 +3291,9 @@ public class EnigmaticEventHandler {
 			SuperpositionHandler.setCurrentWorldFractured(false);
 		}
 
+		EnigmaticLegacy.packetInstance.send(PacketDistributor.PLAYER.with(() -> player),
+				new PacketSyncCursedRingEnderChest(MaledictomDifficultyCompat.isCursedRingEnderChestEnabled(player)));
+
 		if (!OmniconfigWrapper.syncAllToPlayer((ServerPlayer) event.getEntity())) {
 			OmniconfigWrapper.onRemoteServer = false;
 			EnigmaticLegacy.LOGGER.info("Logging in to local integrated server; no synchronization is required.");
@@ -3236,6 +3304,10 @@ public class EnigmaticEventHandler {
 
 			if (!enigmaticLegacy.isCSGPresent()) {
 				grantStarterGear(player);
+			}
+
+			if (!this.isIntroMiniDimension(player.level())) {
+				this.tryEquipPendingCursedRing(player);
 			}
 
 			if (EnigmaticItems.FORBIDDEN_FRUIT.haveConsumedFruit(player)) {
@@ -3529,23 +3601,62 @@ public class EnigmaticEventHandler {
 
 		if (OmniconfigHandler.isItemEnabled(EnigmaticItems.CURSED_RING))
 			if (!SuperpositionHandler.hasPersistentTag(player, EnigmaticEventHandler.NBT_KEY_CURSEDGIFT)) {
-				ItemStack cursedRingStack = new ItemStack(EnigmaticItems.CURSED_RING);
-
-				if (!CursedRing.ultraHardcore.getValue()) {
-					if (player.getInventory().getItem(7).isEmpty()) {
-						player.getInventory().setItem(7, cursedRingStack);
-					} else {
-						if (!player.getInventory().add(cursedRingStack)) {
-							ItemEntity dropRing = new ItemEntity(player.level(), player.getX(), player.getY(), player.getZ(), cursedRingStack);
-							player.level().addFreshEntity(dropRing);
-						}
-					}
+				if (isIntroMiniDimension(player.level())) {
+					SuperpositionHandler.setPersistentBoolean(player, EnigmaticEventHandler.NBT_KEY_CURSEDGIFT_PENDING, true);
 				} else {
-					SuperpositionHandler.tryForceForceEquip(player, cursedRingStack);
-				}
+					ItemStack cursedRingStack = new ItemStack(EnigmaticItems.CURSED_RING);
 
-				SuperpositionHandler.setPersistentBoolean(player, EnigmaticEventHandler.NBT_KEY_CURSEDGIFT, true);
+					if (!CursedRing.ultraHardcore.getValue()) {
+						if (player.getInventory().getItem(7).isEmpty()) {
+							player.getInventory().setItem(7, cursedRingStack);
+						} else {
+							if (!player.getInventory().add(cursedRingStack)) {
+								ItemEntity dropRing = new ItemEntity(player.level(), player.getX(), player.getY(), player.getZ(), cursedRingStack);
+								player.level().addFreshEntity(dropRing);
+							}
+						}
+					} else {
+						SuperpositionHandler.tryForceForceEquip(player, cursedRingStack);
+					}
+
+					SuperpositionHandler.setPersistentBoolean(player, EnigmaticEventHandler.NBT_KEY_CURSEDGIFT, true);
+				}
 			}
+	}
+
+	private static boolean isIntroMiniDimension(Level level) {
+		return level != null && INTRO_MINI_DIMENSION.equals(level.dimension().location());
+	}
+
+	private static boolean isIntroMiniDimension(ResourceKey<Level> dimension) {
+		return dimension != null && INTRO_MINI_DIMENSION.equals(dimension.location());
+	}
+
+	private boolean tryEquipPendingCursedRing(ServerPlayer player) {
+		if (!OmniconfigHandler.isItemEnabled(EnigmaticItems.CURSED_RING))
+			return false;
+
+		if (!SuperpositionHandler.hasPersistentTag(player, NBT_KEY_CURSEDGIFT_PENDING))
+			return false;
+
+		if (SuperpositionHandler.hasPersistentTag(player, NBT_KEY_CURSEDGIFT)) {
+			SuperpositionHandler.removePersistentTag(player, NBT_KEY_CURSEDGIFT_PENDING);
+			return false;
+		}
+
+		if (player.isCreative() || player.isSpectator())
+			return false;
+
+		ItemStack cursedRingStack = new ItemStack(EnigmaticItems.CURSED_RING);
+
+		if (SuperpositionHandler.tryForceForceEquip(player, cursedRingStack)) {
+			SuperpositionHandler.setPersistentBoolean(player, NBT_KEY_CURSEDGIFT, true);
+			SuperpositionHandler.removePersistentTag(player, NBT_KEY_CURSEDGIFT_PENDING);
+			return true;
+		}
+
+		EnigmaticLegacy.LOGGER.warn("Failed to auto-equip pending Ring of the Seven Curses for " + player.getGameProfile().getName() + "; will retry later.");
+		return false;
 	}
 
 	/**

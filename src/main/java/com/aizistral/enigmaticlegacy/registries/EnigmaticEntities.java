@@ -8,8 +8,8 @@ import com.aizistral.enigmaticlegacy.entities.UltimateWitherSkullEntity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.item.alchemy.Potion;
-import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.registries.ObjectHolder;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.neoforged.neoforge.registries.ObjectHolder;
 
 public class EnigmaticEntities extends AbstractRegistry<EntityType<?>> {
 	private static final EnigmaticEntities INSTANCE = new EnigmaticEntities();
@@ -24,7 +24,7 @@ public class EnigmaticEntities extends AbstractRegistry<EntityType<?>> {
 	public static final EntityType<UltimateWitherSkullEntity> ULTIMATE_WITHER_SKULL = null;
 
 	private EnigmaticEntities() {
-		super(ForgeRegistries.ENTITY_TYPES);
+		super(BuiltInRegistries.ENTITY_TYPE);
 		this.register("permanent_item_entity", () -> EntityType.Builder.<PermanentItemEntity>of(
 				PermanentItemEntity::new, MobCategory.MISC).sized(0.25F, 0.25F).setTrackingRange(64)
 				.setCustomClientFactory((spawnEntity, world) ->

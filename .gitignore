@@ -1,43 +1,87 @@
-# eclipse
-bin
+# Eclipse
+bin/
 *.launch
-.settings
-.metadata
+.settings/
+.metadata/
 .classpath
 .project
 
-# idea
-out
+# IntelliJ IDEA
+.idea/
+*.iml
 *.ipr
 *.iws
-*.iml
-.idea
+out/
 
-# gradle
-build
-.gradle
+# Gradle
+.gradle/
+.gradle-user-home/
+build/
+.gradle-cache/
 
-# other
-eclipse
-run
+# Gradle wrapper: keep these
+!gradle/wrapper/gradle-wrapper.jar
+!gradle/wrapper/gradle-wrapper.properties
+!gradlew
+!gradlew.bat
 
-# Aizistral
-.apt_generated
-logs
+# Minecraft / modding runtime
+run/
+runs/
+logs/
+crash-reports/
+saves/
+world/
+worlds/
+server.properties
+eula.txt
+banned-ips.json
+banned-players.json
+ops.json
+usercache.json
+whitelist.json
+
+# Generated sources / annotation processing
+.apt_generated/
+.apt_generated_tests/
+.factorypath
+
+# Local dependencies / temporary mod files
+deps/Soulbound*
+mods/
+*.jar
+!gradle/wrapper/gradle-wrapper.jar
+
+# Logs and crash dumps
+*.log
+hs_err_pid*
+replay_pid*
+
+# OS junk
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Temporary / backup files
+*.tmp
+*.temp
+*.bak
+*.swp
+*.swo
+*~
+
+# Aizistral / project-specific local files
 omniconfig_first
 *works
-Users
-.factorypath
-deps/Soulbound*
+Users/
 docs/copybruh.txt
 multiuser_args.txt
 old_enigmatic_desc.txt
 old_changelog.txt
+model/
+.run/
 
+# Batch files: ignore most, keep useful project scripts
 *.bat
 !gradlew.bat
 !updateResources.bat
-/.apt_generated_tests/
-
-model
-/.run

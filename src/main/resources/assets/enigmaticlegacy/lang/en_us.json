@@ -78,6 +78,9 @@
 	"item.enigmaticlegacy.redemption_potion": "Potion of Redemption",
 	"item.enigmaticlegacy.enchanter_pearl": "Enchanter's Pearl",
 	"item.enigmaticlegacy.cursed_stone": "Unholy Stone",
+	"container.enigmaticlegacy.ring_storage": "Ring Storage",
+	"gui.enigmaticlegacy.ring_storage_locked": "Unavailable at your level",
+	"gui.enigmaticlegacy.ender_chest_slot_unlock_level": "Available at level: %s",
 	"item.enigmaticlegacy.golden_ring": "Exquisite Ring",
 	"item.enigmaticlegacy.avarice_scroll": "Pact of Infinite Avarice",
 	"item.enigmaticlegacy.infinimeal": "Essence of Raging Life",
@@ -782,10 +785,10 @@
 	"tooltip.enigmaticlegacy.cursedRing4": "§5- You receive double damage from §6ANY§5 source.",
 	"tooltip.enigmaticlegacy.cursedRing4_alt": "§5- You receive §6%1$s§5 damage from §6ANY§5 source.",
 	"tooltip.enigmaticlegacy.cursedRing5": "§5- Neutral creatures are aggressive towards you.",
-	"tooltip.enigmaticlegacy.cursedRing6": "§5- Armor is §6%1$s§5 less effective.",
-	"tooltip.enigmaticlegacy.cursedRing7": "§5- Monsters receive §6%1$s§5 less damage from you.",
+	"tooltip.enigmaticlegacy.cursedRing6": "§5- Your body becomes incredibly weak: familiar armor feels far heavier, causing you to move and attack more slowly under excessive burden.",
+	"tooltip.enigmaticlegacy.cursedRing7": "§5- You lose your combat experience, causing each attack to have a chance to miss its target.",
 	"tooltip.enigmaticlegacy.cursedRing8": "§5- When on fire, you burn forever.",
-	"tooltip.enigmaticlegacy.cursedRing9": "§5- Every death tears your soul apart.",
+	"tooltip.enigmaticlegacy.cursedRing9": "§5- After level 90, each death will tear your soul apart, causing you to gradually lose health up to 40% of your maximum. After level 180, the limit of this loss rises to 80%!",
 	"tooltip.enigmaticlegacy.cursedRing10": "§5- You suffer from incurable insomnia.",
 	"tooltip.enigmaticlegacy.cursedRing11": "§dSeven blessings will reward those who withstand:",
 	"tooltip.enigmaticlegacy.cursedRing12": "§5- §6+%1$s§d Looting Level",
@@ -1350,8 +1353,8 @@
 	"book.enigmaticlegacy.entry.cursed_ring.page.1": "Another item that you unexpectedly located in your pockets, this ring however is seething with malevolent darkness, nothing like splendor and mystery of Enigmatic Amulet. Once you decide to wear it, it shall fuse with your very soul, intertwining your fates, and there's little hope to ever separate you again...<br/>Even in death.",
 	"book.enigmaticlegacy.entry.cursed_ring.page.2": "Seven unforgiving curses will befall whoever is brave enough to embrace this darkness. Granted the commitment that wearing this ring casts upon such unlucky soul, it would be worth listing exactly what they are:<br2/><&l>The First Curse$(clear) will make your suffering unbearable,",
 	"book.enigmaticlegacy.entry.cursed_ring.page.3": "by causing you to experience twice the harm and twice the pain from anything that hurts you. Scars will turn into wounds, and wounds will turn into severe, if not instantly lethal, trauma.<br2/><&l>The Second Curse$(clear) causes most creatures that are normally indifferent towards you, unless provoked, to always act as if you are the greatest threat around. Perhaps, they aren't quite unright in this assumption",
-	"book.enigmaticlegacy.entry.cursed_ring.page.4": "even? If distance that separates you from them is short enough, their senses will give you out to them even if they can't directly see you at the moment.<br2/><&l>The Third Curse$(clear) causes any armor you bear to be significantly less effective against any damage it is supposed to absorb, being about 30 percents less tough and resistant.<br2/><&l>The Fourth Curse$(clear) diminishes",
-	"book.enigmaticlegacy.entry.cursed_ring.page.5": "your strength against anything that is considered a monster-like being, which means almost against anything that will be willing to hurt you in this world.<br2/><&l>The Fifth Curse$(clear) allows you to experience what perpetually burning in hellfire would feel like. Should you be set on fire, that fire will never go out on itself, incinerating your flesh and boiling your blood until there's nothing more to incinerate and boil.",
+	"book.enigmaticlegacy.entry.cursed_ring.page.4": "even? If distance that separates you from them is short enough, their senses will give you out to them even if they can't directly see you at the moment.<br2/><&l>The Third Curse$(clear) makes your body incredibly weak - familiar armor feels far heavier, causing you to move and attack more slowly under excessive burden.<br2/><&l>The Fourth Curse$(clear) deprives",
+	"book.enigmaticlegacy.entry.cursed_ring.page.5": "you of combat experience, causing each attack to have a chance to miss its target.<br2/><&l>The Fifth Curse$(clear) allows you to experience what perpetually burning in hellfire would feel like. Should you be set on fire, that fire will never go out on itself, incinerating your flesh and boiling your blood until there's nothing more to incinerate and boil.",
 	"book.enigmaticlegacy.entry.cursed_ring.page.6": "You can still save yourself from it by extinguishing that fire with water, for instance, which will be a very helpful solution until you consider taking a journey to The Nether.<br2/><&l>The Sixth Curse$(clear) tears a fragment of your soul from you on every death, causing you to have progressively less health with every such fragment lost. Those fragments are hopefully not lost forever - they will remain in place of your",
 	"book.enigmaticlegacy.entry.cursed_ring.page.7": "demise, and once you approach them, they will fuse back with your soul, restoring your lost health back.<br2/><&l>The Seventh Curse$(clear) will cause you to lose your sleep in the night, rendering you unable to let it go past you any quicker than it usually does by just giving yourself in to less cruel and disturbing world of dreams. You can still lay in bed like normal, and use it to set place considered your home for",
 	"book.enigmaticlegacy.entry.cursed_ring.page.8": "instance, but doing so will not allow you to skip the night along with all threats that lurk in its darkness.<br2/>On the other hand, in exchange for this toll paid, you will surely receive some profits. These are so called <&l>\"Seven Blessings\"$(clear), which promise to reward anyone who chooses to bear the ring with equal benefits in exchange for all the suffering they are about to put themselves through. Don't let yourself be fooled,",
@@ -1886,6 +1889,9 @@
 	
 	"book.enigmaticlegacy.entry.cosmic_scroll.name": "The Architect's Favor",
 	"book.enigmaticlegacy.entry.cosmic_scroll.page.1": "The might of this rumor-shadowed scroll is denied to most demigods, even those who have approached the godship rather close. Who is permitted to possess it is at the discretion of The Architect himself, and as rumors would have it - the journey to $(l:https://discord.gg/fuWK8ns)his domain$(/l) is long and full of dangers, and to be noticed by that godly being is an honor few of its dwellers ever had.",
-	"book.enigmaticlegacy.entry.cosmic_scroll.page.2": "Those who did, however, are awarded with power which has no equal; for the world to bask in their glory, and for them to spread the faith to the ears and eyes of others."
+	"book.enigmaticlegacy.entry.cosmic_scroll.page.2": "Those who did, however, are awarded with power which has no equal; for the world to bask in their glory, and for them to spread the faith to the ears and eyes of others.",
+	"tooltip.enigmaticlegacy.enigmaticEyeViewBonus": "В§6+30% В§dview range",
+	"tooltip.enigmaticlegacy.enigmaticEyeBoundWarning": "В§8Once worn, you will no longer be able to get rid of it...",
+	"tooltip.enigmaticlegacy.enigmaticEyeCharmSlot": "В§6+1 В§dCharm Slot"
 	
 }

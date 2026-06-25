@@ -29,14 +29,16 @@ import com.aizistral.enigmaticlegacy.effects.MoltenHeartEffect;
 import com.aizistral.enigmaticlegacy.entities.EnigmaticPotionEntity;
 import com.aizistral.enigmaticlegacy.entities.PermanentItemEntity;
 import com.aizistral.enigmaticlegacy.entities.UltimateWitherSkullEntity;
+import com.aizistral.enigmaticlegacy.gui.containers.EnderChestProgressionScreen;
 import com.aizistral.enigmaticlegacy.gui.containers.LoreInscriberContainer;
 import com.aizistral.enigmaticlegacy.gui.containers.LoreInscriberScreen;
+import com.aizistral.enigmaticlegacy.gui.containers.RingStorageScreen;
 import com.aizistral.enigmaticlegacy.handlers.DevotedBelieversHandler;
 import com.aizistral.enigmaticlegacy.handlers.EnigmaticEventHandler;
 import com.aizistral.enigmaticlegacy.handlers.EnigmaticKeybindHandler;
-import com.aizistral.enigmaticlegacy.handlers.EnigmaticUpdateHandler;
 import com.aizistral.enigmaticlegacy.handlers.SoulArchive;
 import com.aizistral.enigmaticlegacy.handlers.SuperpositionHandler;
+import com.aizistral.enigmaticlegacy.helpers.MaledictomDifficultyCompat;
 import com.aizistral.enigmaticlegacy.helpers.PotionHelper;
 import com.aizistral.enigmaticlegacy.items.CosmicCake;
 import com.aizistral.enigmaticlegacy.items.CosmicScroll;
@@ -61,11 +63,11 @@ import com.aizistral.enigmaticlegacy.packets.clients.PacketPortalParticles;
 import com.aizistral.enigmaticlegacy.packets.clients.PacketRecallParticles;
 import com.aizistral.enigmaticlegacy.packets.clients.PacketSetEntryState;
 import com.aizistral.enigmaticlegacy.packets.clients.PacketSlotUnlocked;
+import com.aizistral.enigmaticlegacy.packets.clients.PacketSyncCursedRingEnderChest;
 import com.aizistral.enigmaticlegacy.packets.clients.PacketSyncPlayTime;
 import com.aizistral.enigmaticlegacy.packets.clients.PacketSyncTransientData;
 import com.aizistral.enigmaticlegacy.packets.clients.PacketUpdateCompass;
 import com.aizistral.enigmaticlegacy.packets.clients.PacketUpdateExperience;
-import com.aizistral.enigmaticlegacy.packets.clients.PacketUpdateNotification;
 import com.aizistral.enigmaticlegacy.packets.clients.PacketWitherParticles;
 import com.aizistral.enigmaticlegacy.packets.server.PacketAnvilField;
 import com.aizistral.enigmaticlegacy.packets.server.PacketConfirmTeleportation;
@@ -146,35 +148,31 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.LootTable;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.client.CreativeModeTabSearchRegistry;
-import net.minecraftforge.client.event.RegisterColorHandlersEvent;
-import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
-import net.minecraftforge.client.event.TextureStitchEvent;
-import net.minecraftforge.common.CreativeModeTabRegistry;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.common.brewing.BrewingRecipeRegistry;
-import net.minecraftforge.common.capabilities.RegisterCapabilitiesEvent;
-import net.minecraftforge.common.extensions.IForgeMenuType;
-import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
-import net.minecraftforge.event.server.ServerAboutToStartEvent;
-import net.minecraftforge.event.server.ServerStartedEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.DistExecutor;
-import net.minecraftforge.fml.ModList;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
-import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
-import net.minecraftforge.fml.event.lifecycle.FMLLoadCompleteEvent;
-import net.minecraftforge.fml.event.lifecycle.InterModEnqueueEvent;
-import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
-import net.minecraftforge.items.IItemHandler;
-import net.minecraftforge.network.NetworkRegistry;
-import net.minecraftforge.network.simple.SimpleChannel;
-import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.registries.IForgeRegistry;
-import net.minecraftforge.registries.ObjectHolder;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
+import net.neoforged.neoforge.client.CreativeModeTabSearchRegistry;
+import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
+import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
+import net.neoforged.neoforge.common.CreativeModeTabRegistry;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.common.brewing.BrewingRecipeRegistry;
+import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
+import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
+import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.ModList;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.neoforged.fml.event.lifecycle.FMLLoadCompleteEvent;
+import net.neoforged.fml.event.lifecycle.InterModEnqueueEvent;
+import net.neoforged.fml.loading.FMLEnvironment;
+import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.network.NetworkRegistry;
+import net.neoforged.neoforge.network.simple.SimpleChannel;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.neoforged.neoforge.registries.ObjectHolder;
 
 @Mod(EnigmaticLegacy.MODID)
 public class EnigmaticLegacy {
@@ -187,10 +185,11 @@ public class EnigmaticLegacy {
 	public static final int HOW_COOL_I_AM = Integer.MAX_VALUE;
 	public static final LoggerWrapper LOGGER = new LoggerWrapper("Enigmatic Legacy");
 	public static final UUID SOUL_OF_THE_ARCHITECT = UUID.fromString("bfa45411-874a-4ee0-b3bd-00c716059d95");
-	public static final CommonProxy PROXY = DistExecutor.unsafeRunForDist(() -> ClientProxy::new, () -> CommonProxy::new);
+	public static final CommonProxy PROXY = FMLEnvironment.dist == Dist.CLIENT ? new ClientProxy() : new CommonProxy();
 
 	public static EnigmaticLegacy enigmaticLegacy;
 	public static SimpleChannel packetInstance;
+	private static IEventBus modEventBus;
 
 	public static EnigmaticEventHandler enigmaticHandler;
 	public static EnigmaticKeybindHandler keybindHandler;
@@ -198,10 +197,11 @@ public class EnigmaticLegacy {
 
 	public static EtheriumConfigHandler etheriumConfig;
 
-	public EnigmaticLegacy() {
+	public EnigmaticLegacy(IEventBus modBus) {
 		LOGGER.info("Constructing mod instance...");
 
 		enigmaticLegacy = this;
+		modEventBus = modBus;
 
 		OmniconfigHandler.initialize();
 		etheriumConfig = new EtheriumConfigHandler();
@@ -224,21 +224,23 @@ public class EnigmaticLegacy {
 		this.loadClass(EnigmaticLootModifiers.class);
 		this.loadClass(EnigmaticTabs.class);
 
-		FMLJavaModLoadingContext.get().getModEventBus().addListener(this::setup);
-		FMLJavaModLoadingContext.get().getModEventBus().addListener(this::clientRegistries);
-		FMLJavaModLoadingContext.get().getModEventBus().addListener(this::intermodStuff);
-		FMLJavaModLoadingContext.get().getModEventBus().addListener(this::onLoadComplete);
-		FMLJavaModLoadingContext.get().getModEventBus().register(this);
-		FMLJavaModLoadingContext.get().getModEventBus().register(PROXY);
+		modBus.addListener(this::setup);
+		modBus.addListener(this::clientRegistries);
+		modBus.addListener(this::intermodStuff);
+		modBus.addListener(this::onLoadComplete);
+		modBus.register(this);
+		modBus.register(PROXY);
+		if (PROXY instanceof ClientProxy clientProxy) {
+			clientProxy.registerModBus(modBus);
+		}
 
-		MinecraftForge.EVENT_BUS.register(this);
-		MinecraftForge.EVENT_BUS.register(PROXY);
-		MinecraftForge.EVENT_BUS.register(enigmaticHandler);
-		MinecraftForge.EVENT_BUS.register(keybindHandler);
-		MinecraftForge.EVENT_BUS.register(new EnigmaticUpdateHandler());
-		MinecraftForge.EVENT_BUS.register(new EtheriumEventHandler(etheriumConfig, EnigmaticItems.ETHERIUM_ORE));
-		MinecraftForge.EVENT_BUS.addListener(this::onServerStart);
-		MinecraftForge.EVENT_BUS.addListener(this::onServerStarted);
+		NeoForge.EVENT_BUS.register(this);
+		NeoForge.EVENT_BUS.register(PROXY);
+		NeoForge.EVENT_BUS.register(enigmaticHandler);
+		NeoForge.EVENT_BUS.register(keybindHandler);
+		NeoForge.EVENT_BUS.register(new EtheriumEventHandler(etheriumConfig, EnigmaticItems.ETHERIUM_ORE));
+		NeoForge.EVENT_BUS.addListener(this::onServerStart);
+		NeoForge.EVENT_BUS.addListener(this::onServerStarted);
 
 		LOGGER.info("Mod instance constructed successfully.");
 	}
@@ -285,8 +287,6 @@ public class EnigmaticLegacy {
 
 		BrewingRecipeRegistry.addRecipe(new ValidationBrewingRecipe(Ingredient.of(EnigmaticItems.RECALL_POTION, EnigmaticItems.TWISTED_POTION, EnigmaticItems.ULTIMATE_POTION_LINGERING, EnigmaticItems.COMMON_POTION_LINGERING), null));
 
-		EnigmaticUpdateHandler.init();
-
 		PROXY.loadComplete(event);
 
 		DevotedBelieversHandler.getDevotedBelievers().entrySet().forEach(entry -> {
@@ -324,7 +324,6 @@ public class EnigmaticLegacy {
 		packetInstance.registerMessage(9, PacketXPScrollKey.class, PacketXPScrollKey::encode, PacketXPScrollKey::decode, PacketXPScrollKey::handle);
 		packetInstance.registerMessage(10, PacketSlotUnlocked.class, PacketSlotUnlocked::encode, PacketSlotUnlocked::decode, PacketSlotUnlocked::handle);
 		packetInstance.registerMessage(11, PacketHandleItemPickup.class, PacketHandleItemPickup::encode, PacketHandleItemPickup::decode, PacketHandleItemPickup::handle);
-		packetInstance.registerMessage(12, PacketUpdateNotification.class, PacketUpdateNotification::encode, PacketUpdateNotification::decode, PacketUpdateNotification::handle);
 		packetInstance.registerMessage(13, PacketAnvilField.class, PacketAnvilField::encode, PacketAnvilField::decode, PacketAnvilField::handle);
 		packetInstance.registerMessage(14, PacketWitherParticles.class, PacketWitherParticles::encode, PacketWitherParticles::decode, PacketWitherParticles::handle);
 		packetInstance.registerMessage(15, PacketFlameParticles.class, PacketFlameParticles::encode, PacketFlameParticles::decode, PacketFlameParticles::handle);
@@ -344,6 +343,7 @@ public class EnigmaticLegacy {
 		packetInstance.registerMessage(29, PacketPlayQuote.class, PacketPlayQuote::encode, PacketPlayQuote::decode, PacketPlayQuote::handle);
 		packetInstance.registerMessage(30, PacketUpdateElytraBoosting.class, PacketUpdateElytraBoosting::encode, PacketUpdateElytraBoosting::decode, PacketUpdateElytraBoosting::handle);
 		packetInstance.registerMessage(31, PacketPermadeath.class, PacketPermadeath::encode, PacketPermadeath::decode, PacketPermadeath::handle);
+		packetInstance.registerMessage(32, PacketSyncCursedRingEnderChest.class, PacketSyncCursedRingEnderChest::encode, PacketSyncCursedRingEnderChest::decode, PacketSyncCursedRingEnderChest::handle);
 
 		LOGGER.info("Registering triggers...");
 		CriteriaTriggers.register(UseUnholyGrailTrigger.INSTANCE);
@@ -379,8 +379,14 @@ public class EnigmaticLegacy {
 
 		//MenuScreens.register(PORTABLE_CRAFTER, CraftingScreen::new);
 		MenuScreens.register(EnigmaticMenus.LORE_INSCRIBER_CONTAINER, LoreInscriberScreen::new);
+		MenuScreens.register(EnigmaticMenus.RING_STORAGE_CONTAINER, RingStorageScreen::new);
+		MenuScreens.register(EnigmaticMenus.ENDER_CHEST_PROGRESSION_CONTAINER, EnderChestProgressionScreen::new);
 
 		LOGGER.info("Client setup phase finished successfully.");
+	}
+
+	public static IEventBus getModEventBus() {
+		return modEventBus;
 	}
 
 	private void intermodStuff(InterModEnqueueEvent event) {
@@ -412,6 +418,7 @@ public class EnigmaticLegacy {
 		// I'd really like there to be a weak multimap or something
 
 		PROXY.clearTransientData();
+		MaledictomDifficultyCompat.clearClientState();
 		EnigmaticEventHandler.AGERED_GUARDIANS.clear();
 		EnigmaticEventHandler.POSTMORTAL_POSESSIONS.clear();
 		EnigmaticEventHandler.KNOCKBACK_THAT_BASTARD.clear();
@@ -476,7 +483,7 @@ public class EnigmaticLegacy {
 
 	@SubscribeEvent
 	public void onCreativeTabContents(BuildCreativeModeTabContentsEvent event) {
-		ForgeRegistries.ITEMS.forEach(item -> {
+		BuiltInRegistries.ITEM.forEach(item -> {
 			if (item instanceof ICreativeTabMember member) {
 				if (event.getTab() != member.getCreativeTab())
 					return;

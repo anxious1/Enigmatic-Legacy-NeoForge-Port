@@ -38,9 +38,9 @@ import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.FallingBlock;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
+import net.minecraft.core.registries.BuiltInRegistries;
 import top.theillusivec4.curios.api.SlotContext;
 
 public class GolemHeart extends ItemSpellstoneCurio implements ISpellstone {
@@ -107,7 +107,7 @@ public class GolemHeart extends ItemSpellstoneCurio implements ISpellstone {
 
 	public static void buildArmorExclusions() {
 		Arrays.stream(excludedArmorRaw).forEach(entry -> {
-			Item item = ForgeRegistries.ITEMS.getValue(new ResourceLocation(entry));
+			Item item = BuiltInRegistries.ITEM.getValue(new ResourceLocation(entry));
 
 			if (item != null) {
 				EXCLUDED_ARMOR.add(item);

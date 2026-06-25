@@ -1,5 +1,7 @@
 package com.aizistral.enigmaticlegacy.helpers;
 
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 import java.util.Optional;
 import java.util.Random;
 
@@ -7,7 +9,13 @@ import javax.annotation.Nullable;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtUtils;
+import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
@@ -21,11 +29,40 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.fml.ModList;
 
 public class AdvancedSpawnLocationHelper {
+	private static final String BREAKING_BED_SAVED_SPAWNS_TAG = "saved_bed_spawns";
+	private static final String BREAKING_BED_POS_TAG = "bed_pos";
+	private static final String BREAKING_BED_DIMENSION_TAG = "bed_dimension";
+	private static final String PLAYER_PERSISTED_TAG = "PlayerPersisted";
+	private static final String SERVER_SPAWN_PORTAL_ACTIVE_TAG = "portal_spawn_active";
 
 	public static ResourceKey<Level> getPlayerRespawnDimension(ServerPlayer player) {
 		return player.getRespawnDimension();
+	}
+
+	public static RespawnTarget findRespawnTarget(ServerPlayer player) {
+		Optional<RespawnTarget> target = findBreakingBedSpawnPosition(player);
+
+		if (target.isPresent()) {
+			return target.get();
+		}
+
+		ServerLevel respawnWorld = player.server.getLevel(player.getRespawnDimension());
+		Optional<Vec3> vanillaRespawn = getValidSpawn(respawnWorld, player);
+
+		if (respawnWorld != null && vanillaRespawn.isPresent()) {
+			return new RespawnTarget(respawnWorld, vanillaRespawn.get());
+		}
+
+		target = findServerSpawnModTarget(player);
+
+		if (target.isPresent()) {
+			return target.get();
+		}
+
+		return new RespawnTarget(player.server.overworld(), null);
 	}
 
 	public static BlockPos getRespawnLocation(ServerLevel world, int arg1, int arg2, boolean flag) {
@@ -143,6 +180,138 @@ public class AdvancedSpawnLocationHelper {
 		}
 
 		return null;
+	}
+
+	private static Optional<RespawnTarget> findBreakingBedSpawnPosition(ServerPlayer player) {
+		if (!ModList.get().isLoaded("breakingbed")) {
+			return Optional.empty();
+		}
+
+		CompoundTag persistedData = player.getPersistentData().getCompound(PLAYER_PERSISTED_TAG);
+		String savedSpawnsTag = getStaticStringField("ru.bed.breakingbed.BedSpawnLimiter", "SAVED_BED_SPAWNS_TAG", BREAKING_BED_SAVED_SPAWNS_TAG);
+
+		if (!persistedData.contains(savedSpawnsTag, Tag.TAG_LIST)) {
+			return Optional.empty();
+		}
+
+		ListTag savedSpawns = persistedData.getList(savedSpawnsTag, Tag.TAG_COMPOUND);
+
+		for (int i = savedSpawns.size() - 1; i >= 0; i--) {
+			Optional<RespawnTarget> target = resolveBreakingBedTarget(player, savedSpawns.getCompound(i));
+
+			if (target.isPresent()) {
+				return target;
+			}
+		}
+
+		return Optional.empty();
+	}
+
+	private static Optional<RespawnTarget> resolveBreakingBedTarget(ServerPlayer player, CompoundTag savedSpawn) {
+		String bedPosTag = getStaticStringField("ru.bed.breakingbed.BedSpawnLimiter", "BED_POS_TAG", BREAKING_BED_POS_TAG);
+		String bedDimensionTag = getStaticStringField("ru.bed.breakingbed.BedSpawnLimiter", "BED_DIMENSION_TAG", BREAKING_BED_DIMENSION_TAG);
+
+		if (!savedSpawn.contains(bedPosTag, Tag.TAG_COMPOUND) || !savedSpawn.contains(bedDimensionTag, Tag.TAG_STRING)) {
+			return Optional.empty();
+		}
+
+		ResourceLocation dimensionId = ResourceLocation.tryParse(savedSpawn.getString(bedDimensionTag));
+
+		if (dimensionId == null) {
+			return Optional.empty();
+		}
+
+		ServerLevel level = player.server.getLevel(ResourceKey.create(Registries.DIMENSION, dimensionId));
+
+		if (level == null) {
+			return Optional.empty();
+		}
+
+		BlockPos bedPos = readBlockPos(savedSpawn.getCompound(bedPosTag));
+		BlockPos normalizedBedPos = normalizeBedPos(level, bedPos);
+
+		if (normalizedBedPos == null) {
+			return Optional.empty();
+		}
+
+		Optional<Vec3> spawnPosition = Player.findRespawnPositionAndUseSpawnBlock(level, normalizedBedPos, player.getRespawnAngle(), player.isRespawnForced(), false);
+		return spawnPosition.map(vec -> new RespawnTarget(level, vec));
+	}
+
+	@Nullable
+	private static BlockPos normalizeBedPos(ServerLevel level, BlockPos bedPos) {
+		if (level.getBlockState(bedPos).is(net.minecraft.tags.BlockTags.BEDS)) {
+			return bedPos;
+		}
+
+		for (Direction direction : Direction.Plane.HORIZONTAL) {
+			BlockPos adjacentPos = bedPos.relative(direction);
+
+			if (level.getBlockState(adjacentPos).is(net.minecraft.tags.BlockTags.BEDS)) {
+				return adjacentPos;
+			}
+		}
+
+		return null;
+	}
+
+	private static Optional<RespawnTarget> findServerSpawnModTarget(ServerPlayer player) {
+		if (!ModList.get().isLoaded("serverspawnmod") || !player.server.isDedicatedServer()) {
+			return Optional.empty();
+		}
+
+		try {
+			Class<?> hubLocationsClass = Class.forName("ru.spawn.serverspawnmod.HubLocations");
+			Class<?> hubStructureManagerClass = Class.forName("ru.spawn.serverspawnmod.HubStructureManager");
+			Field hubDimensionField = hubLocationsClass.getField("HUB_DIMENSION");
+			@SuppressWarnings("unchecked")
+			ResourceKey<Level> hubDimension = (ResourceKey<Level>) hubDimensionField.get(null);
+			ServerLevel hubLevel = player.server.getLevel(hubDimension);
+
+			if (hubLevel == null) {
+				return Optional.empty();
+			}
+
+			Method ensureHubPresent = hubStructureManagerClass.getMethod("ensureHubPresent", ServerLevel.class);
+			ensureHubPresent.invoke(null, hubLevel);
+
+			Method getHubSpawn = hubLocationsClass.getMethod("getHubSpawn");
+			BlockPos hubSpawn = (BlockPos) getHubSpawn.invoke(null);
+			markServerSpawnPortalActive(player);
+
+			return Optional.of(new RespawnTarget(hubLevel, new Vec3(hubSpawn.getX() + 0.5D, hubSpawn.getY(), hubSpawn.getZ() + 0.5D)));
+		} catch (ReflectiveOperationException | RuntimeException ignored) {
+			return Optional.empty();
+		}
+	}
+
+	private static void markServerSpawnPortalActive(ServerPlayer player) {
+		CompoundTag persistedData = player.getPersistentData().getCompound(PLAYER_PERSISTED_TAG);
+		String portalActiveTag = getStaticStringField("ru.spawn.serverspawnmod.RandomSpawnHandler", "PORTAL_SPAWN_ACTIVE", SERVER_SPAWN_PORTAL_ACTIVE_TAG);
+		persistedData.putBoolean(portalActiveTag, true);
+		player.getPersistentData().put(PLAYER_PERSISTED_TAG, persistedData);
+	}
+
+	private static String getStaticStringField(String className, String fieldName, String fallback) {
+		try {
+			Field field = Class.forName(className).getDeclaredField(fieldName);
+			field.setAccessible(true);
+			Object value = field.get(null);
+			return value instanceof String stringValue ? stringValue : fallback;
+		} catch (ReflectiveOperationException | RuntimeException ignored) {
+			return fallback;
+		}
+	}
+
+	private static BlockPos readBlockPos(CompoundTag tag) {
+		if (tag.contains("X", Tag.TAG_INT) && tag.contains("Y", Tag.TAG_INT) && tag.contains("Z", Tag.TAG_INT)) {
+			return NbtUtils.readBlockPos(tag);
+		}
+
+		return new BlockPos(tag.getInt("x"), tag.getInt("y"), tag.getInt("z"));
+	}
+
+	public static record RespawnTarget(ServerLevel level, @Nullable Vec3 pos) {
 	}
 
 }

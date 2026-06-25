@@ -18,8 +18,8 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.level.block.Block;
-import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.registries.ObjectHolder;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.neoforged.neoforge.registries.ObjectHolder;
 
 public class EnigmaticBlocks extends AbstractRegistry<Block> {
 	private static final Map<ResourceLocation, BlockItemSupplier> BLOCK_ITEM_MAP = new HashMap<>();
@@ -59,7 +59,7 @@ public class EnigmaticBlocks extends AbstractRegistry<Block> {
 	public static final BlockStarFabric STAR_FABRIC = null;
 
 	private EnigmaticBlocks() {
-		super(ForgeRegistries.BLOCKS);
+		super(BuiltInRegistries.BLOCK);
 		this.register("massive_lamp", BlockMassiveLamp::new, GenericBlockItem::new);
 		this.register("massive_shroomlamp", BlockMassiveLamp::new, GenericBlockItem::new);
 		this.register("massive_redstonelamp", BlockMassiveLamp::new, GenericBlockItem::new);

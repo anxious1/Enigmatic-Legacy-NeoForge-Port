@@ -13,7 +13,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.EnderEyeItem;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.common.MinecraftForge;
+import net.neoforged.neoforge.common.NeoForge;
 
 @Mixin(EnderEyeItem.class)
 public class MixinEnderEyeItem {
@@ -28,7 +28,7 @@ public class MixinEnderEyeItem {
 			target = "Lnet/minecraft/world/level/Level;globalLevelEvent(ILnet/minecraft/core/BlockPos;I)V"))
 	private void globalEvent(Level level, int id, BlockPos pos, int data) {
 		if (this.lastContext != null) {
-			MinecraftForge.EVENT_BUS.post(new EndPortalActivatedEvent(this.lastContext.getPlayer(), pos));
+			NeoForge.EVENT_BUS.post(new EndPortalActivatedEvent(this.lastContext.getPlayer(), pos));
 		}
 
 		level.globalLevelEvent(id, pos, data);

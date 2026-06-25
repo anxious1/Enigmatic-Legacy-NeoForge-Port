@@ -45,10 +45,10 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.common.ToolAction;
-import net.minecraftforge.common.ToolActions;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
+import net.neoforged.neoforge.common.ItemAbility;
+import net.neoforged.neoforge.common.ItemAbilities;
 
 public class EtheriumScythe extends SwordItem implements IEtheriumTool, ICreativeTabMember {
 	protected static final Map<Block, BlockState> HOE_LOOKUP = Maps.newHashMap(ImmutableMap.of(Blocks.GRASS_BLOCK,
@@ -171,8 +171,8 @@ public class EtheriumScythe extends SwordItem implements IEtheriumTool, ICreativ
 	}
 
 	@Override
-	public boolean canPerformAction(ItemStack stack, ToolAction toolAction) {
-		return toolAction == ToolActions.HOE_TILL || toolAction == ToolActions.HOE_DIG
+	public boolean canPerformAction(ItemStack stack, ItemAbility toolAction) {
+		return toolAction == ItemAbilities.HOE_TILL || toolAction == ItemAbilities.HOE_DIG
 				|| super.canPerformAction(stack, toolAction);
 	}
 

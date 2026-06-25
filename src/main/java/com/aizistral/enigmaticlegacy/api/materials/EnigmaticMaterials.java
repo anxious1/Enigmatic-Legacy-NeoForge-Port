@@ -8,11 +8,13 @@ import com.aizistral.enigmaticlegacy.items.EldritchPan;
 import com.aizistral.etherium.core.IEtheriumConfig;
 
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Tier;
 import net.minecraft.world.item.Tiers;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraftforge.common.TierSortingRegistry;
 
 /**
  * Tools material provider.
@@ -43,13 +45,6 @@ public enum EnigmaticMaterials implements Tier {
 		this.enchantability = enchantabilityIn;
 		this.repairMaterial = repairMaterialIn;
 
-		if (harvestLevelIn == 5) {
-			TierSortingRegistry.registerTier(this, new ResourceLocation("enigmaticlegacy", "etherium"),
-					List.of((Object[]) Tiers.values()), List.of());
-		} else if (harvestLevelIn == 6) {
-			TierSortingRegistry.registerTier(this, new ResourceLocation("enigmaticlegacy", "creation"),
-					List.of((Object[]) Tiers.values()), List.of());
-		}
 	}
 
 	@Override
@@ -67,9 +62,13 @@ public enum EnigmaticMaterials implements Tier {
 		return this.attackDamage;
 	}
 
-	@Override
 	public int getLevel() {
 		return this.harvestLevel;
+	}
+
+	@Override
+	public TagKey<Block> getIncorrectBlocksForDrops() {
+		return this.harvestLevel >= 4 ? Tiers.NETHERITE.getIncorrectBlocksForDrops() : BlockTags.INCORRECT_FOR_DIAMOND_TOOL;
 	}
 
 	@Override

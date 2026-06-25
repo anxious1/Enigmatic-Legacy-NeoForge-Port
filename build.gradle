@@ -1,179 +1,154 @@
-buildscript {
-    repositories {
-		maven { url "file:///${project.projectDir}/deps/" }
-        maven { url = 'https://files.minecraftforge.net/maven' }
-        maven {
-            name "Sponge"
-            url "https://repo.spongepowered.org/repository/maven-public/"
-            content { includeGroup "org.spongepowered" }
-        }
-        maven {
-			name "Gradle Plugin Portal"
-			url 'https://plugins.gradle.org/m2/'
-			content { 
-				includeGroup "gradle.plugin.com.matthewprenger"
-				includeGroup "com.modrinth"
-			}
-		}
-        maven {
-			url = 'https://maven.parchmentmc.org/'
-		}
-        mavenCentral()
-    }
-    dependencies {
-        classpath group: 'net.minecraftforge.gradle', name: 'ForgeGradle', version: '5.1.+', changing: true
-		classpath 'gradle.plugin.com.matthewprenger:CurseGradle:1.4.0'
-        classpath group: 'org.spongepowered', name: 'mixingradle', version: '0.7-1.0.0-SNAPSHOT'
-		classpath 'org.parchmentmc:librarian:1.+'
-    }
+plugins {
+    id 'java-library'
+    id 'eclipse'
+    id 'idea'
+    id 'maven-publish'
+    id 'net.neoforged.gradle.userdev' version '7.1.36'
 }
 
-println("Applying plugins...")
-
-apply plugin: 'eclipse'
-apply plugin: 'idea'
-apply plugin: 'maven-publish'
-apply plugin: 'net.minecraftforge.gradle'
-apply plugin: 'org.parchmentmc.librarian.forgegradle'
-apply plugin: 'com.matthewprenger.cursegradle'
-apply plugin: 'org.spongepowered.mixin'
 apply from: 'common.gradle'
 
-subprojects {
-    dep_forge     = rootProject.dep_forge
-    dep_minecraft = rootProject.dep_minecraft
-    version_mc    = rootProject.version_mc
-    version_forge = rootProject.version_forge
-    version_mcp   = rootProject.version_mcp
+minecraft.accessTransformers.file rootProject.file('src/main/resources/META-INF/accesstransformer.cfg')
+
+sourceSets.main.resources {
+    srcDir 'src/generated/resources'
 }
 
-mixin {
-	println("Specifying refmaps for Mixin...")
-	
-    add sourceSets.main, "enigmaticlegacy.refmap.json"
+sourceSets.main.java {
+    exclude 'com/aizistral/enigmaticlegacy/enchantments/**'
+    exclude 'com/aizistral/enigmaticlegacy/mixin/Mixin*.java'
 }
 
-minecraft {
-	println("Specifying Access Transformer configuration...")	
-	accessTransformer = file('src/main/resources/META-INF/accesstransformer.cfg')
+runs {
+    configureEach {
+        systemProperty 'forge.logging.markers', 'SCAN,REGISTRIES,REGISTRYDUMP'
+        systemProperty 'forge.logging.console.level', 'debug'
+        workingDirectory project.layout.projectDirectory.dir('run').dir(name)
+        modSource project.sourceSets.main
+    }
+
+    client {
+        systemProperty 'fml.earlyprogresswindow', 'false'
+    }
+
+    server {
+        argument '--nogui'
+    }
+
+    data {
+        arguments.addAll '--mod', project.mod_id, '--all',
+                '--output', file('src/generated/resources/').getAbsolutePath(),
+                '--existing', file('src/main/resources/').getAbsolutePath()
+    }
+}
+
+configurations {
+    runtimeClasspath.extendsFrom localRuntime
+}
+
+repositories {
+    flatDir {
+        dir 'libs'
+    }
+    maven { url = uri("${project.projectDir}/deps") }
+    maven { url = "https://maven.neoforged.net/releases" }
+    maven { url = "https://maven.theillusivec4.top/" }
+    maven { url 'https://maven.blamejared.com' }
+    maven { url = "https://repo.spongepowered.org/maven" }
+    maven { url "https://dvs1.progwml6.com/files/maven/" }
+    maven { url = 'https://maven.parchmentmc.org' }
+    maven {
+        name = 'GeckoLib'
+        url 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/'
+        content {
+            includeGroupByRegex("software\\.bernie.*")
+            includeGroup("com.eliotlash.mclib")
+        }
+    }
+    maven { url "https://maven.tterrag.com/" }
+    maven {
+        url "https://www.cursemaven.com"
+        content {
+            includeGroup "curse.maven"
+        }
+    }
+    maven { url "https://jitpack.io" }
+    mavenCentral()
 }
 
 dependencies {
-	println("Processing dependencies...")
-   
-	// Mixin
-    annotationProcessor 'org.spongepowered:mixin:0.8.4:processor'
-    annotationProcessor 'com.google.code.gson:gson:2.8.0'
-    annotationProcessor 'com.google.guava:guava:21.0'
-    annotationProcessor 'org.ow2.asm:asm-tree:7.2'
-    annotationProcessor 'org.ow2.asm:asm-commons:7.2'
-    annotationProcessor 'org.ow2.asm:asm-util:7.2'
-	
-	// These are 1.20.1 dependencies
-	implementation fg.deobf('generic:curios:forge-5.2.0-beta.3+1.20.1')
-	implementation fg.deobf('generic:Patchouli:1.20.1-81-FORGE')
-	implementation fg.deobf('generic:caelus:forge-3.1.0+1.20')
-	implementation fg.deobf('generic:jei:1.18.2-forge-10.2.1.283-stripped')
-	implementation fg.deobf('intro:Intro:0.0.1-FORGE-1.20.X')
-	runtimeOnly fg.deobf("curse.maven:better-combat-by-daedelus-639842:5266134")
-	runtimeOnly "curse.maven:watermedia-869524:7281929"
-	runtimeOnly "curse.maven:watermedia-yt-plugin-1395870:7543999"
-	runtimeOnly fg.deobf("software.bernie.geckolib:geckolib-forge-1.20.1:4.7")
-	runtimeOnly "com.eliotlash.mclib:mclib:20"
-	runtimeOnly fg.deobf("curse.maven:playeranimator-658587:4587214")
-	runtimeOnly fg.deobf("curse.maven:cloth-config-348521:5729105")
-	runtimeOnly fg.deobf("curse.maven:combat-roll-678036:5625925")
-	
-	// These are 1.19 dependencies
-	//compileOnly fg.deobf('generic:curios:forge-1.19.4-5.1.5.3')
-	//compileOnly fg.deobf('generic:caelus:forge-1.19.4-3.0.0.10')
-	//compileOnly fg.deobf('generic:Patchouli:1.19.4-79.1-FORGE')
-	//compileOnly fg.deobf('generic:jei:1.18.2-forge-10.2.1.283-stripped')
-	//compileOnly fg.deobf('generic:WorldNameRandomizer:FORGE-1.19.2-v1.5.0')
-	
-	// These are 1.18 dependencies
-	//compileOnly fg.deobf('generic:curios:forge-1.18.2-5.0.6.3')
-	//compileOnly fg.deobf('generic:Patchouli:1.18.2-71.1')
-	//compileOnly fg.deobf('generic:WorldNameRandomizer:FORGE-1.18.1-v1.3.0')
-	//compileOnly fg.deobf('generic:caelus:forge-1.18.1-3.0.0.2')
-	//compileOnly fg.deobf('generic:jei:1.18.2-9.7.0.193')
-	//compileOnly fg.deobf('generic:Quark:3.2-346')
-	//compileOnly fg.deobf('generic:AutoRegLib:1.7-53')
-	
-	// These are 1.17 dependencies
-	//compileOnly fg.deobf('generic:curios:forge-1.17.1-5.0.2.7-spec')
-	//compileOnly fg.deobf('generic:Patchouli:1.17.1-57')
-	//compileOnly fg.deobf('generic:WorldNameRandomizer:FORGE-1.17.1-v1.2.0')
-	
-	// These are 1.16.3 - 1.16.5 dependencies
-	//implementation name: 'BuildResourceUpdater-1.0-deobf'
-	//implementation name: 'curios-forge-1.16.5-4.0.6.8-dev'
-	//implementation name: 'Patchouli-1.16.4-53.2-dev'
-	//implementation name: 'WorldNameRandomizer-FORGE-1.16.4-v1.1.1-dev'
-	//implementation name: 'decorativeblocks-1.16.1-1.5.2-deobf'
-	//implementation name: 'playerex-1.1.8-1.16.5-dev'
-	
-	//compile fg.deobf('generic:Survive:1.16.3-3.0.2')
-	//compile fg.deobf('generic:EnchantmentDescriptions:1.16.4-6.0.1')
-    //compile fg.deobf("generic:Apotheosis:1.16.3-4.4.1")
-    //compile fg.deobf("generic:Placebo:1.16.3-4.3.3")
-	
-	// These are 1.16.2 dependencies
-	//compile fg.deobf('top.theillusivec4.curios:curios-forge:1.16.2-4.0.0.1')
-    //compile fg.deobf("vazkii.patchouli:Patchouli:1.16-41")
-	
-	// These are 1.16.1 dependencies
-	//compile fg.deobf('generic:decorativeblocks:1.16.1-1.4')
-	//compile fg.deobf('top.theillusivec4.curios:curios:FORGE-1.16.1-3.0.0.2')
-    //compile fg.deobf("vazkii.patchouli:Patchouli:1.16-39")
+    implementation "net.neoforged:neoforge:${neo_version}"
 
+    // TODO 1.21.1: re-enable after mixin targets are remapped to Mojang/NeoForge 1.21 names.
+    // annotationProcessor 'org.spongepowered:mixin:0.8.7:processor'
+
+    implementation 'top.theillusivec4.curios:curios-neoforge:9.5.1+1.21.1'
+    implementation 'vazkii.patchouli:Patchouli:1.21.1-93-NEOFORGE'
+    implementation 'com.illusivesoulworks.caelus:caelus-neoforge:7.0.1+1.21.1'
+    implementation 'intro:Intro:0.0.1-FORGE-1.20.X'
+    compileOnly 'mezz.jei:jei-1.21.1-common-api:19.27.0.336'
+    compileOnly 'mezz.jei:jei-1.21.1-neoforge-api:19.27.0.336'
+
+    localRuntime "curse.maven:better-combat-by-daedelus-639842:5266134"
+    localRuntime "curse.maven:watermedia-869524:7281929"
+    localRuntime "curse.maven:watermedia-yt-plugin-1395870:7543999"
+    localRuntime "software.bernie.geckolib:geckolib-neoforge-1.21.1:4.7"
+    localRuntime "com.eliotlash.mclib:mclib:20"
+    localRuntime "curse.maven:playeranimator-658587:4587214"
+    localRuntime "curse.maven:cloth-config-348521:5729105"
+    localRuntime "curse.maven:combat-roll-678036:5625925"
+    localRuntime 'mezz.jei:jei-1.21.1-neoforge:19.27.0.336'
 }
 
-tasks.withType(Jar) {
+tasks.withType(Jar).configureEach {
     manifest {
         attributes([
-            "MixinConnector": "${project.group}.MixinConnector"
+                "Specification-Title": "${mod_name}",
+                "Specification-Vendor": "${mod_author}",
+                "Specification-Version": "${mod_version}",
+                "Implementation-Title": "${mod_name}",
+                "Implementation-Version": "${mod_version}",
+                "Implementation-Vendor": "${mod_author}",
+                "Implementation-Timestamp": new Date().format("yyyy-MM-dd'T'HH:mm:ssZ"),
+                "MixinConnector": "${project.group}.MixinConnector"
         ])
     }
 }
 
-processResources {
-	doFirst {
-		println("Processing resources...")
-		println("Specifying The Acknowledgment version in book.json...")	
-	}
-	
-	filesMatching('data/enigmaticlegacy/patchouli_books/the_acknowledgment/book.json') {
+tasks.withType(ProcessResources).configureEach {
+    def replaceProperties = [
+            mod_license: mod_license,
+            mod_version: project.version,
+            mod_id: mod_id,
+            mod_name: mod_name,
+            mod_url: mod_url,
+            mod_author: mod_author,
+            mod_description: mod_description,
+            mod_icon: mod_icon,
+            issue_tracker_url: issue_tracker_url,
+            mod_credits: mod_credits,
+            dep_neoforge: dep_neoforge,
+            dep_minecraft: dep_minecraft,
+            dep_patchouli: dep_patchouli,
+            dep_curios: dep_curios,
+            dep_caelus: dep_caelus,
+            dep_intro: dep_intro
+    ]
+
+    inputs.properties replaceProperties
+
+    filesMatching('data/enigmaticlegacy/patchouli_books/the_acknowledgment/book.json') {
         filter {
-			// Bold of you to assume I know how to inflate with Gradle
             it.replaceAll("~the_acknowledgment_edition", findProperty('the_acknowledgment_edition') ?: 'invalid_edition')
         }
     }
-	
-	exclude 'META-INF/mods.toml'
-	
+
+    exclude 'META-INF/mods.toml'
+
     from("${project.projectDir}/docs/META-INF") {
-		println("Inflating mods.toml...")	
-	
-		// Replace properties in mods.toml with ones derived from settings.gradle
-        include 'mods.toml'
-        expand 'mod_license': mod_license, 
-		'mod_version': project.version, 
-		'mod_id': mod_id, 
-		'mod_name': mod_name, 
-		'mod_url': mod_url, 
-		'mod_author': mod_author, 
-		'mod_description': mod_description, 
-		'mod_icon': mod_icon, 
-		'issue_tracker_url': issue_tracker_url, 
-		'mod_credits': mod_credits, 
-		'dep_forge': dep_forge, 
-		'dep_minecraft': dep_minecraft, 
-		'dep_patchouli': dep_patchouli, 
-		'dep_curios': dep_curios,
-		'dep_caelus': dep_caelus,
-		'dep_intro': dep_intro
-		rename 'mods.toml', 'META-INF/mods.toml'
+        include 'neoforge.mods.toml'
+        expand replaceProperties
+        rename 'neoforge.mods.toml', 'META-INF/neoforge.mods.toml'
     }
 
     from("${project.projectDir}/docs") {
@@ -181,7 +156,7 @@ processResources {
     }
 
     from("${project.projectDir}") {
-       include 'LICENSE.md'
+        include 'LICENSE.md'
     }
 }
 
@@ -190,3 +165,21 @@ task updateResources() {
 }
 
 tasks.updateResources.dependsOn processResources
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.failOnError(true)
+}
+
+publishing {
+    publications {
+        mavenJava(MavenPublication) {
+            from components.java
+        }
+    }
+    repositories {
+        maven {
+            url = uri("${project.projectDir}/mcmodsrepo")
+        }
+    }
+}

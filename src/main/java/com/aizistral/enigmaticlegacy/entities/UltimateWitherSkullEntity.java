@@ -39,8 +39,8 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.network.NetworkHooks;
-import net.minecraftforge.network.PacketDistributor;
+import net.neoforged.neoforge.network.NetworkHooks;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 public class UltimateWitherSkullEntity extends AbstractHurtingProjectile {
 	private static final EntityDataAccessor<Boolean> INVULNERABLE = SynchedEntityData.defineId(UltimateWitherSkullEntity.class, EntityDataSerializers.BOOLEAN);
@@ -236,7 +236,7 @@ public class UltimateWitherSkullEntity extends AbstractHurtingProjectile {
 			WitherExplosion explosion = new WitherExplosion(this.level(), this, this.getX(), this.getY(), this.getZ(), explosionRadius, false, Explosion.BlockInteraction.DESTROY);
 
 
-			if (!net.minecraftforge.event.ForgeEventFactory.onExplosionStart(this.level(), explosion)) {
+			if (!net.neoforged.neoforge.event.ForgeEventFactory.onExplosionStart(this.level(), explosion)) {
 				explosion.explode();
 				explosion.finalizeExplosion(true);
 

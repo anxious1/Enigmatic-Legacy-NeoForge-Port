@@ -8,7 +8,7 @@ import com.aizistral.enigmaticlegacy.handlers.SuperpositionHandler;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.network.NetworkEvent;
+import net.neoforged.neoforge.network.NetworkEvent;
 
 /**
  * Packet for triggering active ability of the spellstone.

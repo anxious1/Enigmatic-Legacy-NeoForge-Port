@@ -10,11 +10,10 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.block.model.ItemTransforms;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.ItemEntityRenderer;
 import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
@@ -24,8 +23,8 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 
 
 /**
@@ -63,7 +62,13 @@ public class PermanentItemRenderer extends EntityRenderer<PermanentItemEntity> {
 
 	@Override
 	public void render(PermanentItemEntity entityIn, float entityYaw, float partialTicks, PoseStack PoseStackIn, MultiBufferSource bufferIn, int packedLightIn) {
-		if (!Minecraft.getInstance().player.isAlive() && Math.sqrt(entityIn.distanceToSqr(Minecraft.getInstance().player.getX(), Minecraft.getInstance().player.getEyeY(), Minecraft.getInstance().player.getZ())) <= 1.0)
+		LocalPlayer player = Minecraft.getInstance().player;
+
+		if (player == null || !entityIn.isVisibleTo(player)) {
+			return;
+		}
+
+		if (!player.isAlive() && Math.sqrt(entityIn.distanceToSqr(player.getX(), player.getEyeY(), player.getZ())) <= 1.0)
 			return;
 
 		PoseStackIn.pushPose();
@@ -116,6 +121,12 @@ public class PermanentItemRenderer extends EntityRenderer<PermanentItemEntity> {
 
 		PoseStackIn.popPose();
 		super.render(entityIn, entityYaw, partialTicks, PoseStackIn, bufferIn, packedLightIn);
+	}
+
+	@Override
+	public boolean shouldRender(PermanentItemEntity entity, net.minecraft.client.renderer.culling.Frustum frustum, double camX, double camY, double camZ) {
+		LocalPlayer player = Minecraft.getInstance().player;
+		return player != null && entity.isVisibleTo(player) && super.shouldRender(entity, frustum, camX, camY, camZ);
 	}
 
 	/**

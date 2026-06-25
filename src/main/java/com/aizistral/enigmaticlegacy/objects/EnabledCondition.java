@@ -2,14 +2,12 @@ package com.aizistral.enigmaticlegacy.objects;
 
 import com.aizistral.enigmaticlegacy.EnigmaticLegacy;
 import com.aizistral.enigmaticlegacy.config.OmniconfigHandler;
-import com.google.gson.JsonObject;
+import com.mojang.serialization.MapCodec;
 
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.GsonHelper;
 import net.minecraft.world.item.Item;
-import net.minecraftforge.common.crafting.conditions.ICondition;
-import net.minecraftforge.common.crafting.conditions.IConditionSerializer;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.neoforge.common.conditions.ICondition;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 /**
  * Condition that checks whether item is instance of IPerhaps, and if it is,
@@ -19,7 +17,8 @@ import net.minecraftforge.registries.ForgeRegistries;
  */
 
 public class EnabledCondition implements ICondition {
-	private static final ResourceLocation ID = new ResourceLocation(EnigmaticLegacy.MODID, "is_enabled");
+	public static final MapCodec<EnabledCondition> CODEC = ResourceLocation.CODEC.fieldOf("item").xmap(EnabledCondition::new, condition -> condition.item);
+	private static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(EnigmaticLegacy.MODID, "is_enabled");
 	private final ResourceLocation item;
 
 	public EnabledCondition(ResourceLocation item) {
@@ -27,13 +26,8 @@ public class EnabledCondition implements ICondition {
 	}
 
 	@Override
-	public ResourceLocation getID() {
-		return ID;
-	}
-
-	@Override
 	public boolean test(IContext context) {
-		Item item = ForgeRegistries.ITEMS.getValue(this.item);
+		Item item = BuiltInRegistries.ITEM.getValue(this.item);
 
 		if (this.item.toString().equals(EnigmaticLegacy.MODID + ":bonuswoolrecipes"))
 			return OmniconfigHandler.bonusWoolRecipesEnabled.getValue();
@@ -41,23 +35,9 @@ public class EnabledCondition implements ICondition {
 			return OmniconfigHandler.isItemEnabled(item);
 	}
 
-	public static class Serializer implements IConditionSerializer<EnabledCondition> {
-		public static final Serializer INSTANCE = new Serializer();
-
-		@Override
-		public void write(JsonObject json, EnabledCondition value) {
-			json.addProperty("item", value.item.toString());
-		}
-
-		@Override
-		public EnabledCondition read(JsonObject json) {
-			return new EnabledCondition(new ResourceLocation(GsonHelper.getAsString(json, "item")));
-		}
-
-		@Override
-		public ResourceLocation getID() {
-			return EnabledCondition.ID;
-		}
+	@Override
+	public MapCodec<? extends ICondition> codec() {
+		return CODEC;
 	}
 }
 

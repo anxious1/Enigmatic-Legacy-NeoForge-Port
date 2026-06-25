@@ -12,6 +12,8 @@ import com.aizistral.enigmaticlegacy.EnigmaticLegacy;
 import com.aizistral.enigmaticlegacy.api.generic.SubscribeConfig;
 import com.aizistral.enigmaticlegacy.handlers.SuperpositionHandler;
 import com.aizistral.enigmaticlegacy.helpers.ItemLoreHelper;
+import com.aizistral.enigmaticlegacy.helpers.MaledictomDifficultyCompat;
+import com.aizistral.enigmaticlegacy.helpers.MaledictomDifficultyCompat.CursedRingNeutralAggroMode;
 import com.aizistral.enigmaticlegacy.items.generic.ItemBaseCurio;
 import com.aizistral.enigmaticlegacy.registries.EnigmaticItems;
 import com.aizistral.enigmaticlegacy.triggers.CursedRingEquippedTrigger;
@@ -49,9 +51,9 @@ import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.loot.LootContext;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
+import net.minecraft.core.registries.BuiltInRegistries;
 import top.theillusivec4.curios.api.SlotContext;
 import top.theillusivec4.curios.api.type.capability.ICurio.DropRule;
 
@@ -261,9 +263,6 @@ public class CursedRing extends ItemBaseCurio {
 	public Multimap<Attribute, AttributeModifier> getAttributeModifiers(SlotContext slotContext, UUID uuid, ItemStack stack) {
 		Multimap<Attribute, AttributeModifier> atrributeMap = ArrayListMultimap.create();
 
-		atrributeMap.put(Attributes.ARMOR, new AttributeModifier(UUID.fromString("457d0ac3-69e4-482f-b636-22e0802da6bd"), "enigmaticlegacy:armor_modifier", -armorDebuff.getValue().asModifier(), AttributeModifier.Operation.MULTIPLY_TOTAL));
-		atrributeMap.put(Attributes.ARMOR_TOUGHNESS, new AttributeModifier(UUID.fromString("95e70d83-3d50-4241-a835-996e1ef039bb"), "enigmaticlegacy:armor_toughness_modifier", -armorDebuff.getValue().asModifier(), AttributeModifier.Operation.MULTIPLY_TOTAL));
-
 		return atrributeMap;
 	}
 
@@ -325,13 +324,23 @@ public class CursedRing extends ItemBaseCurio {
 		if (player.isCreative() || player.isSpectator())
 			return;
 
-		List<LivingEntity> genericMobs = player.level().getEntitiesOfClass(LivingEntity.class, SuperpositionHandler.getBoundingBoxAroundEntity(player, neutralAngerRange.getValue()));
-		List<EnderMan> endermen = player.level().getEntitiesOfClass(EnderMan.class, SuperpositionHandler.getBoundingBoxAroundEntity(player, endermenRandomportRange.getValue()));
+		CursedRingNeutralAggroMode aggroMode = MaledictomDifficultyCompat.getCursedRingNeutralAggroMode(player);
 
-		for (EnderMan enderman : endermen) {
-			if (random.nextDouble() <= (0.002 * endermenRandomportFrequency.getValue())) {
-				if (enderman.teleportTowards(player) && player.hasLineOfSight(enderman)) {
-					enderman.setTarget(player);
+		if (aggroMode == CursedRingNeutralAggroMode.OFF) {
+			return;
+		}
+
+		List<LivingEntity> genericMobs = player.level().getEntitiesOfClass(LivingEntity.class, SuperpositionHandler.getBoundingBoxAroundEntity(player, neutralAngerRange.getValue()));
+		boolean allowEndermanAggro = aggroMode != CursedRingNeutralAggroMode.SEMI;
+
+		if (allowEndermanAggro) {
+			List<EnderMan> endermen = player.level().getEntitiesOfClass(EnderMan.class, SuperpositionHandler.getBoundingBoxAroundEntity(player, endermenRandomportRange.getValue()));
+
+			for (EnderMan enderman : endermen) {
+				if (random.nextDouble() <= (0.002 * endermenRandomportFrequency.getValue())) {
+					if (enderman.teleportTowards(player) && player.hasLineOfSight(enderman)) {
+						enderman.setTarget(player);
+					}
 				}
 			}
 		}
@@ -358,7 +367,11 @@ public class CursedRing extends ItemBaseCurio {
 			} else if (checkedEntity instanceof NeutralMob) {
 				NeutralMob neutral = (NeutralMob) checkedEntity;
 
-				if (neutralAngerBlacklist.contains(ForgeRegistries.ENTITY_TYPES.getKey(checkedEntity.getType()))) {
+				if (!allowEndermanAggro && neutral instanceof EnderMan) {
+					continue;
+				}
+
+				if (neutralAngerBlacklist.contains(BuiltInRegistries.ENTITY_TYPE.getKey(checkedEntity.getType()))) {
 					continue;
 				}
 

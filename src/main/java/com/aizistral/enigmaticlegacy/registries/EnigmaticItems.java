@@ -14,10 +14,9 @@ import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Rarity;
-import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.registries.IForgeRegistry;
-import net.minecraftforge.registries.ObjectHolder;
-import net.minecraftforge.registries.RegisterEvent;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.neoforged.neoforge.registries.ObjectHolder;
+import net.neoforged.neoforge.registries.RegisterEvent;
 
 public class EnigmaticItems extends AbstractRegistry<Item> {
 	private static final EnigmaticItems INSTANCE = new EnigmaticItems();
@@ -440,7 +439,7 @@ public class EnigmaticItems extends AbstractRegistry<Item> {
 	public static final Item ELDRITCH_PAN = null;
 
 	private EnigmaticItems() {
-		super(ForgeRegistries.ITEMS);
+		super(BuiltInRegistries.ITEM);
 		this.register("enigmatic_item", EnigmaticItem::new);
 		this.register("xp_scroll", XPScroll::new);
 		this.register("enigmatic_amulet", EnigmaticAmulet::new);
@@ -552,7 +551,7 @@ public class EnigmaticItems extends AbstractRegistry<Item> {
 	protected void onRegister(RegisterEvent event) {
 		EnigmaticBlocks.getBlockItemMap().forEach((block, item) ->
 		event.register(ForgeRegistries.Keys.ITEMS, block, () ->
-		item.apply(ForgeRegistries.BLOCKS.getValue(block))));
+		item.apply(BuiltInRegistries.BLOCK.getValue(block))));
 	}
 
 }

@@ -31,13 +31,12 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.UseAnim;
-import net.minecraft.world.item.Vanishable;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gameevent.GameEvent;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 
-public class ForbiddenFruit extends ItemBase implements Vanishable {
+public class ForbiddenFruit extends ItemBase {
 	public static final String consumedFruitTag = "ConsumedForbiddenFruit";
 	public static Omniconfig.PerhapsParameter regenerationSubtraction;
 	public static Omniconfig.DoubleParameter debuffDurationMultiplier;

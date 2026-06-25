@@ -2,6 +2,8 @@
   "item.enigmaticlegacy.enigmatic_amulet": "불가사의한 부적",
   "item.enigmaticlegacy.enigmatic_item": "창조의 심장",
   "item.enigmaticlegacy.magnet_ring": "자력의 반지",
+  "gui.enigmaticlegacy.ring_storage_locked": "현재 레벨에서는 사용할 수 없습니다",
+  "gui.enigmaticlegacy.ender_chest_slot_unlock_level": "%s 레벨부터 사용 가능",
   "item.enigmaticlegacy.extradimensional_eye": "이계의 눈",
   "item.enigmaticlegacy.recall_potion": "귀환의 물약",
   "item.enigmaticlegacy.forbidden_axe": "처형자의 도끼",

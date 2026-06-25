@@ -1,6 +1,6 @@
 package com.aizistral.enigmaticlegacy.mixin;
 
-import static net.minecraftforge.client.ForgeHooksClient.getTooltipFont;
+import static net.neoforged.neoforge.client.ForgeHooksClient.getTooltipFont;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -23,10 +23,10 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.client.ForgeHooksClient;
-import net.minecraftforge.client.event.RenderTooltipEvent;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.neoforge.client.ForgeHooksClient;
+import net.neoforged.neoforge.client.event.RenderTooltipEvent;
+import net.neoforged.neoforge.common.NeoForge;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 /**
  * I am ashamed to do this, but Forge still leaves me no choice.
@@ -43,13 +43,13 @@ public class MixinForgeHooksClient {
 			Optional<TooltipComponent> itemComponent, int mouseX, int screenWidth, int screenHeight,
 			Font forcedFont, Font fallbackFont, CallbackInfoReturnable<List<ClientTooltipComponent>> info) {
 
-		if (stack != null && ForgeRegistries.ITEMS.getKey(stack.getItem()).getNamespace().equals(EnigmaticLegacy.MODID)) {
+		if (stack != null && BuiltInRegistries.ITEM.getKey(stack.getItem()).getNamespace().equals(EnigmaticLegacy.MODID)) {
 			Font font = getTooltipFont(stack, fallbackFont);
 			List<Either<FormattedText, TooltipComponent>> elements = textElements.stream().map((Function<FormattedText, Either<FormattedText, TooltipComponent>>) Either::left).collect(Collectors.toCollection(ArrayList::new));
 			itemComponent.ifPresent(c -> elements.add(1, Either.right(c)));
 
 			var event = new RenderTooltipEvent.GatherComponents(stack, screenWidth, screenHeight, elements, -1);
-			MinecraftForge.EVENT_BUS.post(event);
+			NeoForge.EVENT_BUS.post(event);
 			if (event.isCanceled()) {
 				info.setReturnValue(List.of());
 				return;

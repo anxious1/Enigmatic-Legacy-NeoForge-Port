@@ -43,13 +43,12 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.Vanishable;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
+import net.minecraft.core.registries.BuiltInRegistries;
 
-public class OblivionStone extends ItemBase implements Vanishable {
+public class OblivionStone extends ItemBase {
 	public static Omniconfig.IntParameter itemSoftcap;
 	public static Omniconfig.IntParameter itemHardcap;
 
@@ -109,7 +108,7 @@ public class OblivionStone extends ItemBase implements Vanishable {
 				if (arr.size() <= itemSoftcap.getValue()) {
 					for (Tag s_uncast : arr) {
 						String s = ((StringTag) s_uncast).getAsString();
-						Item something = ForgeRegistries.ITEMS.getValue(new ResourceLocation(s));
+						Item something = BuiltInRegistries.ITEM.getValue(new ResourceLocation(s));
 						if (something != null) {
 							ItemStack displayStack;
 							displayStack = new ItemStack(something, 1);
@@ -121,7 +120,7 @@ public class OblivionStone extends ItemBase implements Vanishable {
 				} else {
 					for (int s = 0; s < itemSoftcap.getValue(); s++) {
 						int randomID = random.nextInt(arr.size());
-						Item something = ForgeRegistries.ITEMS.getValue(new ResourceLocation(((StringTag) arr.get(randomID)).getAsString()));
+						Item something = BuiltInRegistries.ITEM.getValue(new ResourceLocation(((StringTag) arr.get(randomID)).getAsString()));
 
 						if (something != null) {
 							ItemStack displayStack;
@@ -241,7 +240,7 @@ public class OblivionStone extends ItemBase implements Vanishable {
 				String str = ((StringTag) sID).getAsString();
 
 				for (int slot : stackMap.keySet()) {
-					if (stackMap.get(slot).getItem() == ForgeRegistries.ITEMS.getValue(new ResourceLocation(str))) {
+					if (stackMap.get(slot).getItem() == BuiltInRegistries.ITEM.getValue(new ResourceLocation(str))) {
 						player.getInventory().setItem(slot, ItemStack.EMPTY);
 					}
 				}
@@ -256,7 +255,7 @@ public class OblivionStone extends ItemBase implements Vanishable {
 				Multimap<Integer, Integer> stackSizeMultimap = ArrayListMultimap.create();
 
 				for (int slot : stackMap.keySet()) {
-					if (stackMap.get(slot).getItem() != ForgeRegistries.ITEMS.getValue(new ResourceLocation(str))) {
+					if (stackMap.get(slot).getItem() != BuiltInRegistries.ITEM.getValue(new ResourceLocation(str))) {
 						localStackMap.remove(slot);
 					}
 				}
@@ -265,7 +264,7 @@ public class OblivionStone extends ItemBase implements Vanishable {
 					stackSizeMultimap.put(localStackMap.get(slot).getCount(), slot);
 				}
 
-				while (localStackMap.size() > (player.getInventory().offhand.get(0).getItem() == ForgeRegistries.ITEMS.getValue(new ResourceLocation(str)) ? 0 : 1)) {
+				while (localStackMap.size() > (player.getInventory().offhand.get(0).getItem() == BuiltInRegistries.ITEM.getValue(new ResourceLocation(str)) ? 0 : 1)) {
 					int smallestStackSize = Collections.min(stackSizeMultimap.keySet());
 					Collection<Integer> smallestStacks = stackSizeMultimap.get(smallestStackSize);
 					int slotWithSmallestStack = Collections.max(smallestStacks);
@@ -286,7 +285,7 @@ public class OblivionStone extends ItemBase implements Vanishable {
 					Multimap<Integer, Integer> stackSizeMultimap = ArrayListMultimap.create();
 
 					for (int slot : stackMap.keySet()) {
-						if (stackMap.get(slot).getItem() != ForgeRegistries.ITEMS.getValue(new ResourceLocation(str))) {
+						if (stackMap.get(slot).getItem() != BuiltInRegistries.ITEM.getValue(new ResourceLocation(str))) {
 							localStackMap.remove(slot);
 						}
 					}

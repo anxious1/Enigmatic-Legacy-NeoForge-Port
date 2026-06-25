@@ -18,6 +18,7 @@ import com.aizistral.omniconfig.wrappers.Omniconfig;
 import com.aizistral.omniconfig.wrappers.OmniconfigWrapper;
 import com.google.common.base.Preconditions;
 
+import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.LivingEntity;
@@ -27,7 +28,7 @@ import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Tier;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.network.PacketDistributor;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 public class EtheriumConfigHandler implements IEtheriumConfig {
 	private static EtheriumConfigHandler instance;
@@ -153,7 +154,7 @@ public class EtheriumConfigHandler implements IEtheriumConfig {
 	}
 
 	@Override
-	public ArmorMaterial getArmorMaterial() {
+	public Holder<ArmorMaterial> getArmorMaterial() {
 		return EnigmaticArmorMaterials.ETHERIUM;
 	}
 

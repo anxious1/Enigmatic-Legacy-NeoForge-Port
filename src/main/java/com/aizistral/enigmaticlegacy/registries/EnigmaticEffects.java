@@ -6,9 +6,8 @@ import com.aizistral.enigmaticlegacy.gui.containers.LoreInscriberContainer;
 
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.inventory.MenuType;
-import net.minecraftforge.common.extensions.IForgeMenuType;
-import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.registries.ObjectHolder;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.neoforged.neoforge.registries.ObjectHolder;
 
 public class EnigmaticEffects extends AbstractRegistry<MobEffect> {
 	private static final EnigmaticEffects INSTANCE = new EnigmaticEffects();
@@ -26,7 +25,7 @@ public class EnigmaticEffects extends AbstractRegistry<MobEffect> {
 	public static final GrowingBloodlustEffect GROWING_BLOODLUST = null;
 
 	private EnigmaticEffects() {
-		super(ForgeRegistries.MOB_EFFECTS);
+		super(BuiltInRegistries.MOB_EFFECT);
 		this.register("blazing_strength", BlazingStrengthEffect::new);
 		this.register("molten_heart", MoltenHeartEffect::new);
 		this.register("growing_hunger", GrowingHungerEffect::new);

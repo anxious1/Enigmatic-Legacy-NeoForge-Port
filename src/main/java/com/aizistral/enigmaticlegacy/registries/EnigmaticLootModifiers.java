@@ -4,8 +4,8 @@ import com.aizistral.enigmaticlegacy.objects.SpecialLootModifier;
 import com.mojang.serialization.Codec;
 
 import net.minecraft.world.item.alchemy.Potion;
-import net.minecraftforge.common.loot.IGlobalLootModifier;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.neoforge.common.loot.IGlobalLootModifier;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 public class EnigmaticLootModifiers extends AbstractRegistry<Codec<? extends IGlobalLootModifier>> {
 	private static final EnigmaticLootModifiers INSTANCE = new EnigmaticLootModifiers();

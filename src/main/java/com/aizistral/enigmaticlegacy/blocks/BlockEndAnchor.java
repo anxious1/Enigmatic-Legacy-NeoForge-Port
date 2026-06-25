@@ -9,7 +9,7 @@ import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableList.Builder;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.BlockSource;
+import net.minecraft.core.dispenser.BlockSource;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
 import net.minecraft.core.dispenser.OptionalDispenseItemBehavior;
@@ -69,9 +69,9 @@ public class BlockEndAnchor extends BaseEntityBlock {
 		DispenserBlock.registerBehavior(Items.ENDER_PEARL, new OptionalDispenseItemBehavior() {
 			@Override
 			public ItemStack execute(BlockSource source, ItemStack stack) {
-				Direction direction = source.getBlockState().getValue(DispenserBlock.FACING);
-				BlockPos facedPos = source.getPos().relative(direction);
-				Level level = source.getLevel();
+				Direction direction = source.state().getValue(DispenserBlock.FACING);
+				BlockPos facedPos = source.pos().relative(direction);
+				Level level = source.level();
 				BlockState facedState = level.getBlockState(facedPos);
 
 				if (facedState.getBlock() == BlockEndAnchor.this) {

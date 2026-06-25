@@ -19,6 +19,8 @@ import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
 import top.theillusivec4.curios.client.gui.CuriosScreen;
 
+import com.aizistral.enigmaticlegacy.helpers.CuriosGuiHelper;
+
 public abstract class PlayerInventoryButton extends ImageButton {
 	protected final AbstractContainerScreen<?> parentGui;
 	protected final ResourceLocation resourceLocation;
@@ -41,13 +43,15 @@ public abstract class PlayerInventoryButton extends ImageButton {
 	public void renderWidget(@Nonnull GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
 		this.active = true;
 
-		if (this.parentGui instanceof InventoryScreen || this.parentGui instanceof CuriosScreen) {
+		if (this.parentGui instanceof InventoryScreen || CuriosGuiHelper.isCuriosScreen(this.parentGui)) {
 			boolean lastVisible = this.isRecipeBookVisible;
 
 			if (this.parentGui instanceof InventoryScreen) {
 				this.isRecipeBookVisible = ((InventoryScreen)this.parentGui).getRecipeBookComponent().isVisible();
 			} else if (this.parentGui instanceof CuriosScreen) {
 				this.isRecipeBookVisible = ((CuriosScreen)this.parentGui).getRecipeBookComponent().isVisible();
+			} else if (CuriosGuiHelper.isCuriosScreen(this.parentGui)) {
+				this.isRecipeBookVisible = CuriosGuiHelper.isRecipeBookVisible(this.parentGui);
 			}
 
 			if (lastVisible != this.isRecipeBookVisible) {

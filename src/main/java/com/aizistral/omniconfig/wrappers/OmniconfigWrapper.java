@@ -22,8 +22,8 @@ import com.aizistral.omniconfig.wrappers.Omniconfig.PerhapsParameter;
 import com.aizistral.omniconfig.wrappers.Omniconfig.StringParameter;
 
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraftforge.fml.loading.FMLPaths;
-import net.minecraftforge.network.PacketDistributor;
+import net.neoforged.fml.loading.FMLPaths;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 public class OmniconfigWrapper {
 	public static final Map<String, OmniconfigWrapper> wrapperRegistry = new HashMap<>();

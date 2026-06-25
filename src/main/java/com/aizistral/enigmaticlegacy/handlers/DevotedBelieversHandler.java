@@ -21,7 +21,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
 import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.fml.loading.FMLPaths;
+import net.neoforged.fml.loading.FMLPaths;
 
 public final class DevotedBelieversHandler {
 	private static final Map<String, UUID> DEVOTED_BELIEVERS = loadDevotedBelievers();

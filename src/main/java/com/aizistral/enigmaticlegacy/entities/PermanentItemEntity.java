@@ -34,11 +34,11 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.common.util.ITeleporter;
-import net.minecraftforge.network.NetworkHooks;
-import net.minecraftforge.network.PacketDistributor;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
+import net.neoforged.neoforge.common.util.ITeleporter;
+import net.neoforged.neoforge.network.NetworkHooks;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
  * Modified copy of ItemEntity that has special properties
@@ -136,7 +136,11 @@ public class PermanentItemEntity extends Entity {
 			if (this.level().isClientSide) {
 				this.noPhysics = false;
 
-				this.level().addParticle(ParticleTypes.PORTAL, this.getX(), this.getY() + (this.getBbHeight() / 2), this.getZ(), ((Math.random() - 0.5) * 2.0), ((Math.random() - 0.5) * 2.0), ((Math.random() - 0.5) * 2.0));
+				Player clientPlayer = EnigmaticLegacy.PROXY.getClientPlayer();
+
+				if (this.isVisibleTo(clientPlayer)) {
+					this.level().addParticle(ParticleTypes.PORTAL, this.getX(), this.getY() + (this.getBbHeight() / 2), this.getZ(), ((Math.random() - 0.5) * 2.0), ((Math.random() - 0.5) * 2.0), ((Math.random() - 0.5) * 2.0));
+				}
 			}
 
 			++this.age;
@@ -335,6 +339,16 @@ public class PermanentItemEntity extends Entity {
 			return ItemNBTHelper.getNBT(this.getItem()).contains("embeddedSoul");
 		else
 			return false;
+	}
+
+	@OnlyIn(Dist.CLIENT)
+	public boolean isVisibleTo(@Nullable Player player) {
+		if (player == null || !this.getItem().is(EnigmaticItems.SOUL_CRYSTAL)) {
+			return true;
+		}
+
+		CompoundTag tag = this.getItem().getTag();
+		return tag != null && tag.hasUUID("SoulOwner") && player.getUUID().equals(tag.getUUID("SoulOwner"));
 	}
 
 	@OnlyIn(Dist.CLIENT)

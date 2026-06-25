@@ -4,7 +4,7 @@ import java.util.function.Supplier;
 import com.aizistral.enigmaticlegacy.EnigmaticLegacy;
 
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraftforge.network.NetworkEvent;
+import net.neoforged.neoforge.network.NetworkEvent;
 
 /**
  * Packet for playing respective sound and animation on client side,

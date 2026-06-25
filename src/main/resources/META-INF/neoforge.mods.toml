@@ -1,0 +1,22 @@
+license="no_license"
+modLoader="javafml"
+loaderVersion="[1,)"
+issueTrackerURL="https://github.com/Extegral"
+
+[[mods]]
+modId="enigmaticlegacy"
+version="1.0.0"
+displayName="Enigmatic Legacy"
+displayURL="https://www.curseforge.com/minecraft/mc-mods"
+logoFile="EL_logo.png"
+credits="no_credits"
+description='''
+Dummy neoforge.mods.toml specification; required for IDE runs to work properly.
+'''
+
+[[dependencies.enigmaticlegacy]]
+    modId="intro"
+    type="required"
+    versionRange="[0.0.1,)"
+    ordering="AFTER"
+    side="CLIENT"

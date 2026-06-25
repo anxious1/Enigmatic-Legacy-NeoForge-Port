@@ -1,62 +1,74 @@
 package com.aizistral.enigmaticlegacy.registries;
 
-import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.item.alchemy.Potion;
-import net.minecraft.world.item.enchantment.Enchantment;
-import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.registries.ObjectHolder;
-
-import static net.minecraft.world.entity.EquipmentSlot.*;
-
 import com.aizistral.enigmaticlegacy.api.generic.ConfigurableItem;
-import com.aizistral.enigmaticlegacy.enchantments.*;
+
+import net.minecraft.core.HolderSet;
+import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Enchantment;
 
 public class EnigmaticEnchantments extends AbstractRegistry<Enchantment> {
 	private static final EnigmaticEnchantments INSTANCE = new EnigmaticEnchantments();
 
 	@ConfigurableItem("Sharpshooter Enchantment")
-	@ObjectHolder(value = MODID + ":sharpshooter", registryName = "enchantment")
-	public static final SharpshooterEnchantment SHARPSHOOTER = null;
+	public static Enchantment SHARPSHOOTER;
 
 	@ConfigurableItem("Ceaseless Enchantment")
-	@ObjectHolder(value = MODID + ":ceaseless", registryName = "enchantment")
-	public static final CeaselessEnchantment CEASELESS = null;
+	public static Enchantment CEASELESS;
 
 	@ConfigurableItem("Torrent Enchantment")
-	@ObjectHolder(value = MODID + ":torrent", registryName = "enchantment")
-	public static final TorrentEnchantment TORRENT = null;
+	public static Enchantment TORRENT;
 
 	@ConfigurableItem("Wrath Enchantment")
-	@ObjectHolder(value = MODID + ":wrath", registryName = "enchantment")
-	public static final WrathEnchantment WRATH = null;
+	public static Enchantment WRATH;
 
 	@ConfigurableItem("Slayer Enchantment")
-	@ObjectHolder(value = MODID + ":slayer", registryName = "enchantment")
-	public static final SlayerEnchantment SLAYER = null;
+	public static Enchantment SLAYER;
 
 	@ConfigurableItem("Curse of Nemesis")
-	@ObjectHolder(value = MODID + ":nemesis", registryName = "enchantment")
-	public static final NemesisCurse NEMESIS = null;
+	public static Enchantment NEMESIS;
 
 	@ConfigurableItem("Curse of Eternal Binding")
-	@ObjectHolder(value = MODID + ":eternal_binding", registryName = "enchantment")
-	public static final EternalBindingCurse ETERNAL_BINDING = null;
+	public static Enchantment ETERNAL_BINDING;
 
 	@ConfigurableItem("Curse of Sorrow")
-	@ObjectHolder(value = MODID + ":sorrow", registryName = "enchantment")
-	public static final SorrowCurse SORROW = null;
+	public static Enchantment SORROW;
 
 	private EnigmaticEnchantments() {
-		super(ForgeRegistries.ENCHANTMENTS);
+		super(BuiltInRegistries.ENCHANTMENT);
 
-		this.register("sharpshooter", () -> new SharpshooterEnchantment(MAINHAND, OFFHAND));
-		this.register("ceaseless", () -> new CeaselessEnchantment(MAINHAND, OFFHAND));
-		this.register("nemesis", () -> new NemesisCurse(MAINHAND));
-		this.register("torrent", () -> new TorrentEnchantment(MAINHAND));
-		this.register("wrath", () -> new WrathEnchantment(MAINHAND));
-		this.register("slayer", () -> new SlayerEnchantment(MAINHAND));
-		this.register("eternal_binding", () -> new EternalBindingCurse(HEAD, CHEST, LEGS, FEET));
-		this.register("sorrow", () -> new SorrowCurse(HEAD, CHEST, LEGS, FEET));
+		this.register("sharpshooter", () -> SHARPSHOOTER = placeholder("sharpshooter", 5, EquipmentSlotGroup.MAINHAND));
+		this.register("ceaseless", () -> CEASELESS = placeholder("ceaseless", 1, EquipmentSlotGroup.MAINHAND));
+		this.register("nemesis", () -> NEMESIS = placeholder("nemesis", 3, EquipmentSlotGroup.MAINHAND));
+		this.register("torrent", () -> TORRENT = placeholder("torrent", 5, EquipmentSlotGroup.MAINHAND));
+		this.register("wrath", () -> WRATH = placeholder("wrath", 5, EquipmentSlotGroup.MAINHAND));
+		this.register("slayer", () -> SLAYER = placeholder("slayer", 5, EquipmentSlotGroup.MAINHAND));
+		this.register("eternal_binding", () -> ETERNAL_BINDING = placeholder("eternal_binding", 1, EquipmentSlotGroup.ARMOR));
+		this.register("sorrow", () -> SORROW = placeholder("sorrow", 3, EquipmentSlotGroup.ARMOR));
 	}
 
+	private static Enchantment placeholder(String name, int maxLevel, EquipmentSlotGroup... slots) {
+		var supportedItems = HolderSet.direct(BuiltInRegistries.ITEM.wrapAsHolder(Items.BOOK));
+		var definition = Enchantment.definition(supportedItems, 1, maxLevel,
+				Enchantment.constantCost(1), Enchantment.constantCost(50), 1, slots);
+		return Enchantment.enchantment(definition)
+				.withCustomName(component -> Component.translatable("enchantment." + MODID + "." + name))
+				.build(ResourceLocation.fromNamespaceAndPath(MODID, name));
+	}
+
+	public static float torrentBonusDamageByCreature(int level) {
+		return level * 2.5F;
+	}
+
+	public static float wrathBonusDamageByCreature(int level) {
+		return level * 3.0F;
+	}
+
+	public static float slayerBonusDamageByCreature(int level) {
+		return level * 2.0F;
+	}
 }

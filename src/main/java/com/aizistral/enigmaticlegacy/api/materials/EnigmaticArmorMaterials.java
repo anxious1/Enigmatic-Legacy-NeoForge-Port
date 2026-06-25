@@ -1,84 +1,36 @@
 package com.aizistral.enigmaticlegacy.api.materials;
 
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.function.Supplier;
 
 import com.aizistral.enigmaticlegacy.EnigmaticLegacy;
 import com.aizistral.etherium.core.IEtheriumConfig;
 
+import net.minecraft.core.Holder;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.crafting.Ingredient;
 
-public enum EnigmaticArmorMaterials implements ArmorMaterial {
-	ETHERIUM(EnigmaticLegacy.MODID + ":etherium", 132, new int[] { 4, 7, 9, 4 }, 24,
-			SoundEvents.ARMOR_EQUIP_IRON, 4F, 0, () -> getEtheriumConfig().getRepairMaterial());
+public final class EnigmaticArmorMaterials {
+	public static final Holder<ArmorMaterial> ETHERIUM = Holder.direct(create("etherium", 24,
+			SoundEvents.ARMOR_EQUIP_IRON, 4F, 0, () -> getEtheriumConfig().getRepairMaterial(),
+			Map.of(ArmorItem.Type.BOOTS, 4, ArmorItem.Type.LEGGINGS, 7, ArmorItem.Type.CHESTPLATE, 9, ArmorItem.Type.HELMET, 4)));
 
-	private static final int[] MAX_DAMAGE_ARRAY = new int[] { 13, 15, 16, 11 };
 	private static IEtheriumConfig etheriumConfig;
 
-	private final String name;
-	private final int maxDamageFactor;
-	private final int[] damageReductionAmountArray;
-	private final int enchantability;
-	private final SoundEvent soundEvent;
-	private final float toughness;
-	private final Supplier<Ingredient> repairMaterial;
-	private final float knockbackResistance;
-
-	private EnigmaticArmorMaterials(String name, int maxDamageFactor, int[] damageReductionAmountArray, int enchantability, SoundEvent soundEvent, float toughness, float knockbackResistance, Supplier<Ingredient> repairMaterial) {
-		this.name = name;
-		this.maxDamageFactor = maxDamageFactor;
-		this.damageReductionAmountArray = damageReductionAmountArray;
-		this.enchantability = enchantability;
-		this.soundEvent = soundEvent;
-		this.toughness = toughness;
-		this.repairMaterial = repairMaterial;
-		this.knockbackResistance = knockbackResistance;
+	private EnigmaticArmorMaterials() {
 	}
 
-	@Override
-	public int getDurabilityForType(ArmorItem.Type slot) {
-		int durability = MAX_DAMAGE_ARRAY[slot.ordinal()] * this.maxDamageFactor;
-		return durability;
-	}
-
-	@Override
-	public int getDefenseForType(ArmorItem.Type slot) {
-		return this.damageReductionAmountArray[slot.ordinal()];
-	}
-
-	@Override
-	public int getEnchantmentValue() {
-		return this.enchantability;
-	}
-
-	@Override
-	public SoundEvent getEquipSound() {
-		return this.soundEvent;
-	}
-
-	@Override
-	public Ingredient getRepairIngredient() {
-		return this.repairMaterial.get();
-	}
-
-	@Override
-	public String getName() {
-		return this.name;
-	}
-
-	@Override
-	public float getToughness() {
-		return this.toughness;
-	}
-
-	@Override
-	public float getKnockbackResistance() {
-		return this.knockbackResistance;
+	private static ArmorMaterial create(String name, int enchantability, Holder<SoundEvent> equipSound, float toughness, float knockbackResistance,
+			Supplier<Ingredient> repairMaterial, Map<ArmorItem.Type, Integer> defense) {
+		return new ArmorMaterial(new EnumMap<>(defense), enchantability, equipSound, repairMaterial,
+				List.of(new ArmorMaterial.Layer(ResourceLocation.fromNamespaceAndPath(EnigmaticLegacy.MODID, name))), toughness, knockbackResistance);
 	}
 
 	public static IEtheriumConfig getEtheriumConfig() {

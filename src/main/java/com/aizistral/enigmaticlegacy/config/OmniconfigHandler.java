@@ -19,7 +19,7 @@ import com.google.common.collect.Multimap;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 import vazkii.patchouli.api.PatchouliConfigAccess.TextOverflowMode;
 
 public class OmniconfigHandler {
@@ -33,6 +33,10 @@ public class OmniconfigHandler {
 
 	public static Omniconfig.IntParameter soulCrystalsMode;
 	public static Omniconfig.IntParameter maxSoulCrystalLoss;
+	public static Omniconfig.IntParameter soulCrystalLossUnlockLevel;
+	public static Omniconfig.IntParameter soulCrystalLossUnlockMax;
+	public static Omniconfig.IntParameter soulCrystalLossAdvancedLevel;
+	public static Omniconfig.IntParameter soulCrystalLossAdvancedMax;
 
 	private static final List<ResourceLocation> bossList = new ArrayList<>();
 
@@ -191,6 +195,33 @@ public class OmniconfigHandler {
 				.max(10)
 				.getInt("MaxSoulCrystalLoss", 9);
 
+		soulCrystalLossUnlockLevel = builder
+				.comment("Passive Skill Tree level at which Soul Crystal health loss becomes available for the first time."
+						+ " Below this level, lost Soul Crystals do not reduce player's maximum health and new ones do not drop.")
+				.min(0)
+				.max(1000)
+				.getInt("SoulCrystalLossUnlockLevel", 90);
+
+		soulCrystalLossUnlockMax = builder
+				.comment("Maximum amount of Soul Crystals that may be lost once the first Soul Crystal loss level threshold is reached."
+						+ " Each crystal still removes the usual 10% of maximum health.")
+				.min(0)
+				.max(10)
+				.getInt("SoulCrystalLossUnlockMax", 4);
+
+		soulCrystalLossAdvancedLevel = builder
+				.comment("Passive Skill Tree level at which Soul Crystal loss limit increases to the advanced threshold.")
+				.min(0)
+				.max(1000)
+				.getInt("SoulCrystalLossAdvancedLevel", 180);
+
+		soulCrystalLossAdvancedMax = builder
+				.comment("Maximum amount of Soul Crystals that may be lost once the advanced Soul Crystal loss level threshold is reached."
+						+ " Each crystal still removes the usual 10% of maximum health.")
+				.min(0)
+				.max(10)
+				.getInt("SoulCrystalLossAdvancedMax", 8);
+
 		bossList.clear();
 		String[] bosses = builder.config.getStringList("CompleteBossList", "Generic Config", new String[] { "minecraft:ender_dragon", "minecraft:wither", "minecraft:elder_guardian" }, "List of entities that should be accounted for as bosses"
 				+ " by The Twist and The Infinitum. Changing this option requires game restart to take effect.");
@@ -215,7 +246,7 @@ public class OmniconfigHandler {
 	}
 
 	public static boolean isBoss(LivingEntity entity) {
-		return bossList.stream().anyMatch(id -> id.equals(ForgeRegistries.ENTITY_TYPES.getKey(entity.getType())));
+		return bossList.stream().anyMatch(id -> id.equals(BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType())));
 	}
 
 	public static boolean isBossOrPlayer(LivingEntity entity) {

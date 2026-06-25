@@ -26,9 +26,9 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.EnchantmentInstance;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.common.Tags;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
+import net.neoforged.neoforge.common.Tags;
 
 public class EnigmaticEnchantmentContainer extends EnchantmentMenu {
 	private Container tableInventory = new SimpleContainer(2) {
@@ -144,7 +144,7 @@ public class EnigmaticEnchantmentContainer extends EnchantmentMenu {
 						if (this.enchantLevels[i1] < i1 + 1) {
 							this.enchantLevels[i1] = 0;
 						}
-						this.enchantLevels[i1] = net.minecraftforge.event.ForgeEventFactory.onEnchantmentLevelSet(p_217002_2_, p_217002_3_, i1, power, itemstack, this.enchantLevels[i1]);
+						this.enchantLevels[i1] = net.neoforged.neoforge.event.ForgeEventFactory.onEnchantmentLevelSet(p_217002_2_, p_217002_3_, i1, power, itemstack, this.enchantLevels[i1]);
 					}
 
 					for (int j1 = 0; j1 < 3; ++j1) {

@@ -7,7 +7,7 @@ import com.aizistral.enigmaticlegacy.handlers.SuperpositionHandler;
 
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.network.NetworkEvent;
+import net.neoforged.neoforge.network.NetworkEvent;
 
 /**
  * Packet for opening Ender Chest inventory to a player.

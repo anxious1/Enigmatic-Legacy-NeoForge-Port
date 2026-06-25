@@ -9,7 +9,7 @@ import com.aizistral.enigmaticlegacy.objects.Vector3;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.network.NetworkEvent;
+import net.neoforged.neoforge.network.NetworkEvent;
 
 public class PacketGenericParticleEffect {
 

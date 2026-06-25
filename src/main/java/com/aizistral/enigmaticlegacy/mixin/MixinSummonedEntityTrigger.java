@@ -10,14 +10,14 @@ import com.aizistral.enigmaticlegacy.api.events.SummonedEntityEvent;
 import net.minecraft.advancements.critereon.SummonedEntityTrigger;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
-import net.minecraftforge.common.MinecraftForge;
+import net.neoforged.neoforge.common.NeoForge;
 
 @Mixin(SummonedEntityTrigger.class)
 public class MixinSummonedEntityTrigger {
 
 	@Inject(method = "trigger", at = @At("HEAD"))
 	private void onTrigger(ServerPlayer player, Entity entity, CallbackInfo info) {
-		MinecraftForge.EVENT_BUS.post(new SummonedEntityEvent(player, entity));
+		NeoForge.EVENT_BUS.post(new SummonedEntityEvent(player, entity));
 	}
 
 }

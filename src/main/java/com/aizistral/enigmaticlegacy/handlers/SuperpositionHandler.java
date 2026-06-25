@@ -44,6 +44,9 @@ import com.aizistral.enigmaticlegacy.api.items.ISpellstone;
 import com.aizistral.enigmaticlegacy.api.quack.IProperShieldUser;
 import com.aizistral.enigmaticlegacy.config.OmniconfigHandler;
 import com.aizistral.enigmaticlegacy.helpers.AdvancedSpawnLocationHelper;
+import com.aizistral.enigmaticlegacy.helpers.MaledictomDifficultyCompat;
+import com.aizistral.enigmaticlegacy.helpers.MaledictomDifficultyCompat.HeartDropsMode;
+import com.aizistral.enigmaticlegacy.helpers.PassiveSkillTreeCompat;
 import com.aizistral.enigmaticlegacy.items.generic.ItemSpellstoneCurio;
 import com.aizistral.enigmaticlegacy.objects.DimensionalPosition;
 import com.aizistral.enigmaticlegacy.objects.EnigmaticTransience;
@@ -141,17 +144,17 @@ import net.minecraft.world.level.storage.loot.functions.SetItemDamageFunction;
 import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.client.ForgeHooksClient;
-import net.minecraftforge.common.util.ITeleporter;
-import net.minecraftforge.fml.InterModComms;
-import net.minecraftforge.fml.ModList;
-import net.minecraftforge.fml.loading.FMLEnvironment;
-import net.minecraftforge.forgespi.language.ModFileScanData;
-import net.minecraftforge.network.PacketDistributor;
-import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.server.ServerLifecycleHooks;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
+import net.neoforged.neoforge.client.ClientHooks;
+import net.neoforged.neoforge.common.util.ITeleporter;
+import net.neoforged.fml.InterModComms;
+import net.neoforged.fml.ModList;
+import net.neoforged.fml.loading.FMLEnvironment;
+import net.neoforged.neoforgespi.language.ModFileScanData;
+import net.neoforged.neoforge.network.PacketDistributor;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import top.theillusivec4.curios.api.CuriosApi;
 import top.theillusivec4.curios.api.SlotContext;
 import top.theillusivec4.curios.api.SlotTypeMessage;
@@ -376,7 +379,7 @@ public class SuperpositionHandler {
 	public static SoundEvent registerSound(final String soundName) {
 		ResourceLocation location = new ResourceLocation("enigmaticlegacy", soundName);
 		SoundEvent event = SoundEvent.createVariableRangeEvent(location);
-		ForgeRegistries.SOUND_EVENTS.register(location, event);
+		BuiltInRegistries.SOUND_EVENT.register(location, event);
 		return event;
 	}
 
@@ -1180,6 +1183,10 @@ public class SuperpositionHandler {
 	}
 
 	public static boolean isAffectedBySoulLoss(Player player, boolean hadRing) {
+		if (MaledictomDifficultyCompat.getHeartDropsMode(player) == HeartDropsMode.OFF) {
+			return false;
+		}
+
 		int dropMode = OmniconfigHandler.soulCrystalsMode.getValue(); // TODO Use Enum config
 		boolean keepInventory = player.level().getGameRules().getBoolean(GameRules.RULE_KEEPINVENTORY);
 
@@ -1195,10 +1202,37 @@ public class SuperpositionHandler {
 
 	public static boolean canDropSoulCrystal(Player player, boolean hadRing) {
 		if (isAffectedBySoulLoss(player, hadRing)) {
-			int maxCrystalLoss = OmniconfigHandler.maxSoulCrystalLoss.getValue();
+			int maxCrystalLoss = getMaxAllowedSoulCrystalLoss(player);
 			return EnigmaticItems.SOUL_CRYSTAL.getLostCrystals(player) < maxCrystalLoss;
 		} else
 			return false;
+	}
+
+	public static int getMaxAllowedSoulCrystalLoss(Player player) {
+		int configuredMaxLoss = OmniconfigHandler.maxSoulCrystalLoss.getValue();
+		int allowedLoss = 0;
+		int playerLevel = PassiveSkillTreeCompat.getPlayerLevel(player);
+		int unlockLevel = OmniconfigHandler.soulCrystalLossUnlockLevel.getValue();
+		int advancedLevel = OmniconfigHandler.soulCrystalLossAdvancedLevel.getValue();
+		HeartDropsMode heartDropsMode = MaledictomDifficultyCompat.getHeartDropsMode(player);
+
+		if (heartDropsMode == HeartDropsMode.OFF) {
+			return 0;
+		} else if (heartDropsMode == HeartDropsMode.SEMI) {
+			unlockLevel = 30;
+		} else if (heartDropsMode == HeartDropsMode.ON) {
+			unlockLevel = 0;
+		}
+
+		if (playerLevel >= unlockLevel) {
+			allowedLoss = Math.max(allowedLoss, OmniconfigHandler.soulCrystalLossUnlockMax.getValue());
+		}
+
+		if (playerLevel >= advancedLevel) {
+			allowedLoss = Math.max(allowedLoss, OmniconfigHandler.soulCrystalLossAdvancedMax.getValue());
+		}
+
+		return Math.min(configuredMaxLoss, allowedLoss);
 	}
 
 	public static ServerLevel getWorld(ResourceKey<Level> key) {
@@ -1231,35 +1265,22 @@ public class SuperpositionHandler {
 	}
 
 	public static ServerLevel backToSpawn(ServerPlayer serverPlayer) {
-		ResourceKey<Level> respawnDimension = AdvancedSpawnLocationHelper.getPlayerRespawnDimension(serverPlayer);
-		ServerLevel respawnWorld = SuperpositionHandler.getWorld(respawnDimension);
+		AdvancedSpawnLocationHelper.RespawnTarget respawnTarget = AdvancedSpawnLocationHelper.findRespawnTarget(serverPlayer);
+		ServerLevel destinationWorld = respawnTarget.level();
 
 		serverPlayer.level().playSound(null, serverPlayer.blockPosition(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 1.0F, (float) (0.8F + (Math.random() * 0.2)));
 
 		EnigmaticLegacy.packetInstance.send(PacketDistributor.NEAR.with(() -> new PacketDistributor.TargetPoint(serverPlayer.getX(), serverPlayer.getY(), serverPlayer.getZ(), 128, serverPlayer.level().dimension())), new PacketPortalParticles(serverPlayer.getX(), serverPlayer.getY() + (serverPlayer.getBbHeight() / 2), serverPlayer.getZ(), 100, 1.25F, false));
 
-		Optional<Vec3> vec = AdvancedSpawnLocationHelper.getValidSpawn(respawnWorld, serverPlayer);
-		Optional<Vec3> vec2;
-		ServerLevel destinationWorld = vec.isPresent() ? respawnWorld : serverPlayer.server.overworld();
-
 		if (!serverPlayer.level().equals(destinationWorld)) {
 			serverPlayer.changeDimension(destinationWorld, new RealSmoothTeleporter());
 		}
 
-		if (!respawnWorld.equals(destinationWorld)) {
-			vec2 = AdvancedSpawnLocationHelper.getValidSpawn(destinationWorld, serverPlayer);
-		} else {
-			vec2 = Optional.empty();
-		}
-
-		if (vec.isPresent()) {
-			Vec3 trueVec = vec.get();
-			serverPlayer.teleportTo(trueVec.x, trueVec.y, trueVec.z);
-		} else if (vec2.isPresent()) {
-			Vec3 trueVec = vec2.get();
+		if (respawnTarget.pos() != null) {
+			Vec3 trueVec = respawnTarget.pos();
 			serverPlayer.teleportTo(trueVec.x, trueVec.y, trueVec.z);
 		} else {
-			AdvancedSpawnLocationHelper.fuckBackToSpawn(serverPlayer.serverLevel(), serverPlayer);
+			AdvancedSpawnLocationHelper.fuckBackToSpawn(destinationWorld, serverPlayer);
 		}
 
 		serverPlayer.level().playSound(null, serverPlayer.blockPosition(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 1.0F, (float) (0.8F + (Math.random() * 0.2)));
@@ -1270,26 +1291,12 @@ public class SuperpositionHandler {
 	}
 
 	public static DimensionalPosition getRespawnPoint(ServerPlayer serverPlayer) {
-		ResourceKey<Level> respawnDimension = AdvancedSpawnLocationHelper.getPlayerRespawnDimension(serverPlayer);
-		ServerLevel respawnWorld = SuperpositionHandler.getWorld(respawnDimension);
-
-		Optional<Vec3> currentDimensionRespawnCoords = AdvancedSpawnLocationHelper.getValidSpawn(respawnWorld, serverPlayer);
-		Optional<Vec3> destinationDimensionRespawnCoords;
-
-		ServerLevel destinationWorld = currentDimensionRespawnCoords.isPresent() ? respawnWorld : serverPlayer.server.overworld();
-
-		if (!respawnWorld.equals(destinationWorld)) {
-			destinationDimensionRespawnCoords = AdvancedSpawnLocationHelper.getValidSpawn(destinationWorld, serverPlayer);
-		} else {
-			destinationDimensionRespawnCoords = Optional.empty();
-		}
-
+		AdvancedSpawnLocationHelper.RespawnTarget respawnTarget = AdvancedSpawnLocationHelper.findRespawnTarget(serverPlayer);
+		ServerLevel destinationWorld = respawnTarget.level();
 		Vec3 trueVec;
 
-		if (currentDimensionRespawnCoords.isPresent()) {
-			trueVec = currentDimensionRespawnCoords.get();
-		} else if (destinationDimensionRespawnCoords.isPresent()) {
-			trueVec = destinationDimensionRespawnCoords.get();
+		if (respawnTarget.pos() != null) {
+			trueVec = respawnTarget.pos();
 		} else {
 			/*
 			 * TODO Spawning player at the world's center involves a lot of collision checks, which we can't do
@@ -1319,6 +1326,16 @@ public class SuperpositionHandler {
 
 	public static boolean isTheCursedOne(Player player) {
 		return SuperpositionHandler.hasCurio(player, EnigmaticItems.CURSED_RING);
+	}
+
+	public static boolean canUseEnderChestFromCursedRing(Player player) {
+		return SuperpositionHandler.hasCurio(player, EnigmaticItems.CURSED_RING)
+				&& MaledictomDifficultyCompat.isCursedRingEnderChestEnabled(player);
+	}
+
+	public static boolean canUseEnderChest(Player player) {
+		return SuperpositionHandler.hasCurio(player, EnigmaticItems.ENDER_RING)
+				|| canUseEnderChestFromCursedRing(player);
 	}
 
 	public static boolean isTheBlessedOne(Player player) {
@@ -1987,7 +2004,7 @@ public class SuperpositionHandler {
 											   int packedLight, EntityRenderDispatcher entityRenderDispatcher, Font font) {
 		double d0 = entityRenderDispatcher.distanceToSqr(entity);
 
-		if (ForgeHooksClient.isNameplateInRenderDistance(entity, d0)) {
+		if (ClientHooks.isNameplateInRenderDistance(entity, d0)) {
 			boolean render = font.width(name) > 0;
 			boolean override = false;
 
@@ -2085,7 +2102,7 @@ public class SuperpositionHandler {
 	}
 
 	public static Item findItem(String namespace, String name) {
-		return ForgeRegistries.ITEMS.getValue(new ResourceLocation(namespace, name));
+		return BuiltInRegistries.ITEM.getValue(new ResourceLocation(namespace, name));
 	}
 
 	/**

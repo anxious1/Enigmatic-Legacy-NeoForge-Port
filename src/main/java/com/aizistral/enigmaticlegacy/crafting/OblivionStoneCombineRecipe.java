@@ -20,7 +20,7 @@ import net.minecraft.world.item.crafting.CustomRecipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 /**
  * Special recipe type for adding items to list of Keystone of The Oblivion.
@@ -72,14 +72,14 @@ public class OblivionStoneCombineRecipe extends CustomRecipe {
 
 				String s = ((StringTag)s_uncast).getAsString();
 
-				if (s.equals(ForgeRegistries.ITEMS.getKey(savedStack.getItem()).toString()))
+				if (s.equals(BuiltInRegistries.ITEM.getKey(savedStack.getItem()).toString()))
 					return ItemStack.EMPTY;
 			}
 
 			ListTag arrCopy = arr.copy();
 			CompoundTag nbtCopy = nbt.copy();
 
-			arrCopy.add(StringTag.valueOf(ForgeRegistries.ITEMS.getKey(savedStack.getItem()).toString()));
+			arrCopy.add(StringTag.valueOf(BuiltInRegistries.ITEM.getKey(savedStack.getItem()).toString()));
 
 			nbtCopy.put("SupersolidID", arrCopy);
 
@@ -135,7 +135,7 @@ public class OblivionStoneCombineRecipe extends CustomRecipe {
 
 				String s = ((StringTag)s_uncast).getAsString();
 
-				if (s.equals(ForgeRegistries.ITEMS.getKey(savedStack.getItem()).toString()))
+				if (s.equals(BuiltInRegistries.ITEM.getKey(savedStack.getItem()).toString()))
 					return false;
 			}
 

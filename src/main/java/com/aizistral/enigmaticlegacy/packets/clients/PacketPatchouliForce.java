@@ -3,7 +3,7 @@ package com.aizistral.enigmaticlegacy.packets.clients;
 import java.util.function.Supplier;
 
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraftforge.network.NetworkEvent;
+import net.neoforged.neoforge.network.NetworkEvent;
 import vazkii.patchouli.client.base.PersistentData;
 
 public class PacketPatchouliForce {

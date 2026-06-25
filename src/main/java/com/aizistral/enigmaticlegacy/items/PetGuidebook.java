@@ -31,13 +31,12 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.Vanishable;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
+import net.minecraft.core.registries.BuiltInRegistries;
 
-public class PetGuidebook extends ItemBase implements Vanishable {
+public class PetGuidebook extends ItemBase {
 	public static final List<ResourceLocation> animalExclusionList = new ArrayList<>();
 
 	@SubscribeConfig
@@ -109,7 +108,7 @@ public class PetGuidebook extends ItemBase implements Vanishable {
 		if (entity instanceof TamableAnimal || entity instanceof Bee)
 			return true;
 		else
-			return animalExclusionList.contains(ForgeRegistries.ENTITY_TYPES.getKey(entity.getType()));
+			return animalExclusionList.contains(BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()));
 	}
 
 	// Props to Forge for making what I tried below impossible
@@ -120,10 +119,10 @@ public class PetGuidebook extends ItemBase implements Vanishable {
 		if (player.isCreative()) {
 			if (!player.getLevel().isClientSide) {
 
-				var entries = ForgeRegistries.ENTITIES.getEntries();
+				var entries = BuiltInRegistries.ENTITY_TYPE.getEntries();
 
 				EnigmaticLegacy.LOGGER.info("Checking up the list of " + entries.size() + " entities to find which are affected by curse-altering effect of Guide to Animal Companionship...");
-				ForgeRegistries.ENTITIES.getEntries().forEach(entry -> {
+				BuiltInRegistries.ENTITY_TYPE.getEntries().forEach(entry -> {
 					EntityType<?> type = entry.getValue();
 
 					if (TamableAnimal.class.isAssignableFrom(type.getBaseClass()) || animalExclusionList.contains(type.getRegistryName())) {
