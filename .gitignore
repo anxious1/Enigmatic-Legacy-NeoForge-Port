@@ -85,3 +85,13 @@ model/
 *.bat
 !gradlew.bat
 !updateResources.bat
+
+# Local binary dependencies
+/libs/Intro-0.0.1-FORGE-1.20.X.jar
+
+# Temporary extracted jars/classes
+/.tmp-jar/
+*.class
+
+# Local archives
+/src.zip
